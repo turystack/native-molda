@@ -1,0 +1,111 @@
+openapi: 3.0.3
+info:
+  title: Cats
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+paths:
+  /pets:
+    post:
+      operationId: createPet
+      tags: [pet]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Pet'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /pets/{petId}:
+    get:
+      operationId: getPet
+      tags: [pet]
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+components:
+  schemas:
+    Pet:
+      oneOf:
+        - $ref: '#/components/schemas/Cat'
+        - $ref: '#/components/schemas/Dog'
+      discriminator:
+        propertyName: pet_type
+        mapping:
+          cat: '#/components/schemas/Cat'
+          dog: '#/components/schemas/Dog'
+    Cat:
+      type: object
+      required: [pet_type, name, lives]
+      properties:
+        pet_type:
+          type: string
+        name:
+          type: string
+          minLength: 2
+          maxLength: 40
+          pattern: '^[A-Za-z ]+$'
+        lives:
+          type: integer
+          minimum: 1
+          maximum: 9
+        nicknames:
+          type: array
+          maxItems: 3
+          items:
+            type: string
+        hunts:
+          type: boolean
+          default: true
+        birth_date:
+          type: string
+          format: date
+    Dog:
+      type: object
+      required: [pet_type, name, breed]
+      properties:
+        pet_type:
+          type: string
+        name:
+          type: string
+          minLength: 2
+        breed:
+          type: string
+          enum: [labrador, poodle, mutt]
+        weight_kg:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+    ProblemDetails:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string

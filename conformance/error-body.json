@@ -1,0 +1,345 @@
+{
+  "now": "2026-11-22T12:00:00.000Z",
+  "cases": [
+    {
+      "name": "422 with errors[]",
+      "status": 422,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": "{\"status_code\": 422, \"code\": \"validation.invalid_payload\", \"message\": \"Invalid payload\", \"errors\": [{\"path\": \"owner.email\", \"code\": \"invalid_format\", \"message\": \"Invalid email\"}, {\"path\": \"pets.0.name\", \"code\": \"too_small\", \"message\": \"Too short\"}]}",
+      "error": {
+        "status": 422,
+        "code": "validation.invalid_payload",
+        "message": "Invalid payload",
+        "fieldErrors": [
+          {
+            "path": "owner.email",
+            "code": "invalid_format",
+            "message": "Invalid email"
+          },
+          {
+            "path": "pets.0.name",
+            "code": "too_small",
+            "message": "Too short"
+          }
+        ],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": false
+      }
+    },
+    {
+      "name": "409 keeps every other member as metadata",
+      "status": 409,
+      "headers": {},
+      "body": "{\"status_code\": 409, \"code\": \"pet.sold\", \"message\": \"Pet already sold\", \"resource_id\": \"p1\", \"limit\": 3, \"details\": {\"sold_at\": \"2026-01-01\"}}",
+      "error": {
+        "status": 409,
+        "code": "pet.sold",
+        "message": "Pet already sold",
+        "fieldErrors": [],
+        "metadata": {
+          "resource_id": "p1",
+          "limit": 3,
+          "details": {
+            "sold_at": "2026-01-01"
+          }
+        },
+        "retryAfterSeconds": null,
+        "isUnexpected": false
+      }
+    },
+    {
+      "name": "status_code in the body never overrides the answer's status",
+      "status": 422,
+      "headers": {},
+      "body": "{\"status_code\": 400, \"code\": \"validation.invalid_payload\", \"message\": \"Invalid\"}",
+      "error": {
+        "status": 422,
+        "code": "validation.invalid_payload",
+        "message": "Invalid",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": false
+      }
+    },
+    {
+      "name": "HTML 502 from a proxy",
+      "status": 502,
+      "headers": {
+        "content-type": "text/html"
+      },
+      "body": "<html><body><h1>502 Bad Gateway</h1></body></html>",
+      "error": {
+        "status": 502,
+        "code": null,
+        "message": "HTTP 502",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": true
+      }
+    },
+    {
+      "name": "empty 500",
+      "status": 500,
+      "headers": {},
+      "body": "",
+      "error": {
+        "status": 500,
+        "code": null,
+        "message": "HTTP 500",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": true
+      }
+    },
+    {
+      "name": "plain text 418 is still expected",
+      "status": 418,
+      "headers": {
+        "content-type": "text/plain"
+      },
+      "body": "I'm a teapot",
+      "error": {
+        "status": 418,
+        "code": null,
+        "message": "HTTP 418",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": false
+      }
+    },
+    {
+      "name": "a JSON array body is not the error shape",
+      "status": 400,
+      "headers": {},
+      "body": "[1,2]",
+      "error": {
+        "status": 400,
+        "code": null,
+        "message": "HTTP 400",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": false
+      }
+    },
+    {
+      "name": "a code without a message",
+      "status": 404,
+      "headers": {},
+      "body": "{\"code\": \"pet.not_found\"}",
+      "error": {
+        "status": 404,
+        "code": "pet.not_found",
+        "message": "HTTP 404",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": false
+      }
+    },
+    {
+      "name": "a message that is not text falls back",
+      "status": 401,
+      "headers": {},
+      "body": "{\"code\": \"iam.unauthorized\", \"message\": 42}",
+      "error": {
+        "status": 401,
+        "code": "iam.unauthorized",
+        "message": "HTTP 401",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": false
+      }
+    },
+    {
+      "name": "a redirect nobody followed is unexpected",
+      "status": 302,
+      "headers": {
+        "location": "/elsewhere"
+      },
+      "body": "",
+      "error": {
+        "status": 302,
+        "code": null,
+        "message": "HTTP 302",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": true
+      }
+    },
+    {
+      "name": "field error path sent as an array reads dotted",
+      "status": 422,
+      "headers": {},
+      "body": "{\"code\": \"validation.invalid_payload\", \"message\": \"Invalid\", \"errors\": [{\"path\": [\"pets\", 0, \"name\"], \"code\": \"too_small\", \"message\": \"Too short\"}]}",
+      "error": {
+        "status": 422,
+        "code": "validation.invalid_payload",
+        "message": "Invalid",
+        "fieldErrors": [
+          {
+            "path": "pets.0.name",
+            "code": "too_small",
+            "message": "Too short"
+          }
+        ],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": false
+      }
+    },
+    {
+      "name": "field error without code or message",
+      "status": 422,
+      "headers": {},
+      "body": "{\"code\": \"validation.invalid_payload\", \"message\": \"Invalid\", \"errors\": [{\"path\": \"name\"}]}",
+      "error": {
+        "status": 422,
+        "code": "validation.invalid_payload",
+        "message": "Invalid",
+        "fieldErrors": [
+          {
+            "path": "name",
+            "code": "custom",
+            "message": ""
+          }
+        ],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": false
+      }
+    },
+    {
+      "name": "a field error that is not an object is skipped",
+      "status": 422,
+      "headers": {},
+      "body": "{\"code\": \"validation.invalid_payload\", \"message\": \"Invalid\", \"errors\": [\"junk\", {\"path\": \"name\", \"code\": \"too_small\", \"message\": \"Too short\"}]}",
+      "error": {
+        "status": 422,
+        "code": "validation.invalid_payload",
+        "message": "Invalid",
+        "fieldErrors": [
+          {
+            "path": "name",
+            "code": "too_small",
+            "message": "Too short"
+          }
+        ],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": false
+      }
+    },
+    {
+      "name": "429 with Retry-After in seconds",
+      "status": 429,
+      "headers": {
+        "Retry-After": "120"
+      },
+      "body": "{\"code\": \"rate.limited\", \"message\": \"Slow down\"}",
+      "error": {
+        "status": 429,
+        "code": "rate.limited",
+        "message": "Slow down",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": 120,
+        "isUnexpected": false
+      }
+    },
+    {
+      "name": "429 with Retry-After as an HTTP date",
+      "status": 429,
+      "headers": {
+        "Retry-After": "Sun, 22 Nov 2026 12:00:30 GMT"
+      },
+      "body": "{\"code\": \"rate.limited\", \"message\": \"Slow down\"}",
+      "error": {
+        "status": 429,
+        "code": "rate.limited",
+        "message": "Slow down",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": 30,
+        "isUnexpected": false
+      }
+    },
+    {
+      "name": "503 with Retry-After as an HTTP date in the past is zero",
+      "status": 503,
+      "headers": {
+        "retry-after": "Sun, 22 Nov 2026 11:00:00 GMT"
+      },
+      "body": "",
+      "error": {
+        "status": 503,
+        "code": null,
+        "message": "HTTP 503",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": 0,
+        "isUnexpected": true
+      }
+    },
+    {
+      "name": "Retry-After with spaces",
+      "status": 503,
+      "headers": {
+        "retry-after": " 5 "
+      },
+      "body": "",
+      "error": {
+        "status": 503,
+        "code": null,
+        "message": "HTTP 503",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": 5,
+        "isUnexpected": true
+      }
+    },
+    {
+      "name": "Retry-After that is neither is ignored",
+      "status": 503,
+      "headers": {
+        "retry-after": "soon"
+      },
+      "body": "",
+      "error": {
+        "status": 503,
+        "code": null,
+        "message": "HTTP 503",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": true
+      }
+    },
+    {
+      "name": "negative Retry-After is ignored",
+      "status": 429,
+      "headers": {
+        "retry-after": "-5"
+      },
+      "body": "",
+      "error": {
+        "status": 429,
+        "code": null,
+        "message": "HTTP 429",
+        "fieldErrors": [],
+        "metadata": {},
+        "retryAfterSeconds": null,
+        "isUnexpected": false
+      }
+    }
+  ]
+}

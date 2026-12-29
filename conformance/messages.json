@@ -1,0 +1,172 @@
+{
+  "about": [
+    "Each issue's messageKey: the key react-i18n's transfer.rowError(code) reads (react-i18n/src/component-messages/component-messages.en.ts, ROW_ERRORS_EN).",
+    "Swift: ValidationIssue.messageKey; Kotlin: ValidationIssue.messageKey."
+  ],
+  "cases": [
+    {
+      "name": "too_small is its own code",
+      "issue": {
+        "code": "too_small",
+        "params": {
+          "origin": "string",
+          "minimum": "3",
+          "inclusive": "true"
+        }
+      },
+      "messageKey": "too_small"
+    },
+    {
+      "name": "too_big is its own code",
+      "issue": {
+        "code": "too_big",
+        "params": {
+          "origin": "array",
+          "maximum": "2",
+          "inclusive": "true"
+        }
+      },
+      "messageKey": "too_big"
+    },
+    {
+      "name": "invalid_type is its own code",
+      "issue": {
+        "code": "invalid_type",
+        "params": {
+          "expected": "string"
+        }
+      },
+      "messageKey": "invalid_type"
+    },
+    {
+      "name": "invalid_value is its own code",
+      "issue": {
+        "code": "invalid_value",
+        "params": {
+          "values": "available|pending|sold"
+        }
+      },
+      "messageKey": "invalid_value"
+    },
+    {
+      "name": "not_multiple_of is its own code",
+      "issue": {
+        "code": "not_multiple_of",
+        "params": {
+          "divisor": "5",
+          "origin": "number"
+        }
+      },
+      "messageKey": "not_multiple_of"
+    },
+    {
+      "name": "an email format reads invalid_email",
+      "issue": {
+        "code": "invalid_format",
+        "params": {
+          "format": "email",
+          "origin": "string"
+        }
+      },
+      "messageKey": "invalid_email"
+    },
+    {
+      "name": "a url format reads invalid_url",
+      "issue": {
+        "code": "invalid_format",
+        "params": {
+          "format": "url",
+          "origin": "string"
+        }
+      },
+      "messageKey": "invalid_url"
+    },
+    {
+      "name": "a uuid format reads invalid_uuid",
+      "issue": {
+        "code": "invalid_format",
+        "params": {
+          "format": "uuid",
+          "origin": "string"
+        }
+      },
+      "messageKey": "invalid_uuid"
+    },
+    {
+      "name": "a date format reads invalid_date",
+      "issue": {
+        "code": "invalid_format",
+        "params": {
+          "format": "date",
+          "origin": "string"
+        }
+      },
+      "messageKey": "invalid_date"
+    },
+    {
+      "name": "a datetime format reads invalid_datetime",
+      "issue": {
+        "code": "invalid_format",
+        "params": {
+          "format": "datetime",
+          "origin": "string"
+        }
+      },
+      "messageKey": "invalid_datetime"
+    },
+    {
+      "name": "a pattern reads invalid_format",
+      "issue": {
+        "code": "invalid_format",
+        "params": {
+          "format": "regex",
+          "pattern": "^[0-9]{4}$",
+          "origin": "string"
+        }
+      },
+      "messageKey": "invalid_format"
+    },
+    {
+      "name": "a format without words of its own reads invalid_format",
+      "issue": {
+        "code": "invalid_format",
+        "params": {
+          "format": "ipv4",
+          "origin": "string"
+        }
+      },
+      "messageKey": "invalid_format"
+    },
+    {
+      "name": "unrecognized_keys reads invalid",
+      "issue": {
+        "code": "unrecognized_keys",
+        "params": {
+          "keys": "extra"
+        }
+      },
+      "messageKey": "invalid"
+    },
+    {
+      "name": "a repeat in unique items reads invalid",
+      "issue": {
+        "code": "custom",
+        "params": {
+          "origin": "array",
+          "check": "unique_items"
+        }
+      },
+      "messageKey": "invalid"
+    },
+    {
+      "name": "an app's own rule reads invalid",
+      "issue": {
+        "code": "custom",
+        "params": {
+          "message": "Pick a later date"
+        }
+      },
+      "messageKey": "invalid"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# The `@turystack/native-molda` link run.mjs makes, as `pnpm add -D @turystack/native-molda` would.
+node_modules
+# Build products and the default screenshots / run.json folder.
+.work
+android/build
+android/.gradle
+android/.kotlin
+android/local.properties
+ios/CustomerApi/.build
+ios/CustomerApi/.swiftpm

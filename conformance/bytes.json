@@ -1,0 +1,51 @@
+{
+  "json": [
+    {
+      "name": "three bytes are four characters, no padding",
+      "hex": "00ff10",
+      "json": "\"AP8Q\""
+    },
+    {
+      "name": "two bytes pad with one =, + and / of the standard alphabet",
+      "hex": "fbff",
+      "json": "\"+/8=\""
+    },
+    {
+      "name": "one byte pads with two =",
+      "hex": "ff",
+      "json": "\"/w==\""
+    },
+    {
+      "name": "a / is written as it is, never escaped",
+      "hex": "fffe",
+      "json": "\"//4=\""
+    },
+    {
+      "name": "no bytes are the empty string",
+      "hex": "",
+      "json": "\"\""
+    }
+  ],
+  "invalid": [
+    {
+      "name": "the URL-safe alphabet is refused",
+      "json": "\"-_8=\""
+    },
+    {
+      "name": "missing padding is refused",
+      "json": "\"//4\""
+    },
+    {
+      "name": "a line break is refused",
+      "json": "\"AP8Q\\nAP8Q\""
+    },
+    {
+      "name": "a character outside the alphabet is refused",
+      "json": "\"AP8*\""
+    },
+    {
+      "name": "a number is refused",
+      "json": "12"
+    }
+  ]
+}

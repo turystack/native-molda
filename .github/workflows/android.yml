@@ -1,0 +1,33 @@
+name: Android
+
+on:
+  # Called by publish.yml, so nothing reaches npm without this passing.
+  workflow_call:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Kotlin Tests
+        working-directory: runtime/kotlin
+        run: ./gradlew test

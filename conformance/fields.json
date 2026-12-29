@@ -1,0 +1,204 @@
+{
+  "about": [
+    "issues is one list of issues (paths only matter); each case filters it.",
+    "only: Validation.safeParse(value, only:) keeps the issues at or under one of the dotted paths, in order.",
+    "for: issues(for:) (Swift) / issuesFor (Kotlin) keeps the issues at exactly that dotted path.",
+    "byField: the dotted paths byField groups the issues under, each with its count."
+  ],
+  "issues": [
+    {
+      "path": [
+        "name"
+      ],
+      "code": "too_small"
+    },
+    {
+      "path": [
+        "total",
+        "currency"
+      ],
+      "code": "too_small"
+    },
+    {
+      "path": [
+        "total"
+      ],
+      "code": "too_small"
+    },
+    {
+      "path": [
+        "lines",
+        "0",
+        "sku"
+      ],
+      "code": "too_small"
+    },
+    {
+      "path": [
+        "lines",
+        "1",
+        "sku"
+      ],
+      "code": "too_small"
+    },
+    {
+      "path": [
+        "totalCount"
+      ],
+      "code": "too_small"
+    },
+    {
+      "path": [],
+      "code": "too_small"
+    }
+  ],
+  "only": [
+    {
+      "name": "one field keeps only its own issues",
+      "only": [
+        "name"
+      ],
+      "kept": [
+        [
+          "name"
+        ]
+      ]
+    },
+    {
+      "name": "a parent keeps its children but not a longer name",
+      "only": [
+        "total"
+      ],
+      "kept": [
+        [
+          "total",
+          "currency"
+        ],
+        [
+          "total"
+        ]
+      ]
+    },
+    {
+      "name": "an item path keeps that item only",
+      "only": [
+        "lines.1"
+      ],
+      "kept": [
+        [
+          "lines",
+          "1",
+          "sku"
+        ]
+      ]
+    },
+    {
+      "name": "several fields keep the issues in their order",
+      "only": [
+        "lines",
+        "name"
+      ],
+      "kept": [
+        [
+          "name"
+        ],
+        [
+          "lines",
+          "0",
+          "sku"
+        ],
+        [
+          "lines",
+          "1",
+          "sku"
+        ]
+      ]
+    },
+    {
+      "name": "a field with no issue keeps none",
+      "only": [
+        "note"
+      ],
+      "kept": []
+    },
+    {
+      "name": "the empty path is the whole value",
+      "only": [
+        ""
+      ],
+      "kept": [
+        [
+          "name"
+        ],
+        [
+          "total",
+          "currency"
+        ],
+        [
+          "total"
+        ],
+        [
+          "lines",
+          "0",
+          "sku"
+        ],
+        [
+          "lines",
+          "1",
+          "sku"
+        ],
+        [
+          "totalCount"
+        ],
+        []
+      ]
+    },
+    {
+      "name": "no field keeps nothing",
+      "only": [],
+      "kept": []
+    }
+  ],
+  "for": [
+    {
+      "name": "a field's own issues",
+      "path": "total.currency",
+      "issues": [
+        [
+          "total",
+          "currency"
+        ]
+      ]
+    },
+    {
+      "name": "a parent does not take its children's issues",
+      "path": "total",
+      "issues": [
+        [
+          "total"
+        ]
+      ]
+    },
+    {
+      "name": "the value itself is the empty path",
+      "path": "",
+      "issues": [
+        []
+      ]
+    },
+    {
+      "name": "a field with no issue has none",
+      "path": "note",
+      "issues": []
+    }
+  ],
+  "byField": {
+    "name": 1,
+    "total.currency": 1,
+    "total": 1,
+    "lines.0.sku": 1,
+    "lines.1.sku": 1,
+    "totalCount": 1,
+    "": 1
+  }
+}

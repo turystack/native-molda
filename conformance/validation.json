@@ -1,0 +1,1448 @@
+{
+  "cases": [
+    {
+      "name": "string at minLength passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 3
+      },
+      "value": "abc",
+      "issues": []
+    },
+    {
+      "name": "string under minLength",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 3
+      },
+      "value": "ab",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_small",
+          "params": {
+            "origin": "string",
+            "minimum": "3",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "string over maxLength",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "maxLength": 3
+      },
+      "value": "abcd",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_big",
+          "params": {
+            "origin": "string",
+            "maximum": "3",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty string under minLength 1",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 1
+      },
+      "value": "",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_small",
+          "params": {
+            "origin": "string",
+            "minimum": "1",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "two emoji are four UTF-16 units, over maxLength 3",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "maxLength": 3
+      },
+      "value": "😀😀",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_big",
+          "params": {
+            "origin": "string",
+            "maximum": "3",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "one emoji is two UTF-16 units, meets minLength 2",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 2
+      },
+      "value": "😀",
+      "issues": []
+    },
+    {
+      "name": "e plus combining accent is two UTF-16 units",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "maxLength": 1
+      },
+      "value": "é",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_big",
+          "params": {
+            "origin": "string",
+            "maximum": "1",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "pattern is found anywhere",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "pattern": "[0-9]+"
+      },
+      "value": "abc123",
+      "issues": []
+    },
+    {
+      "name": "anchored pattern fails",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "pattern": "^[0-9]+$"
+      },
+      "value": "abc123",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "regex",
+            "origin": "string",
+            "pattern": "^[0-9]+$"
+          }
+        }
+      ]
+    },
+    {
+      "name": "length then pattern, in that order",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 2,
+        "pattern": "^[0-9]+$"
+      },
+      "value": "a",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_small",
+          "params": {
+            "origin": "string",
+            "minimum": "2",
+            "inclusive": "true"
+          }
+        },
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "regex",
+            "origin": "string",
+            "pattern": "^[0-9]+$"
+          }
+        }
+      ]
+    },
+    {
+      "name": "email passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "email"
+      },
+      "value": "joao@example.com",
+      "issues": []
+    },
+    {
+      "name": "email with plus and two labels passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "email"
+      },
+      "value": "joao+tag@example.com.br",
+      "issues": []
+    },
+    {
+      "name": "email without a top-level domain fails",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "email"
+      },
+      "value": "joao@example",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "email",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "email starting with a dot fails",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "email"
+      },
+      "value": ".joao@example.com",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "email",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "email with two dots in a row fails",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "email"
+      },
+      "value": "jo..ao@example.com",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "email",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "uuid v4 passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "value": "550e8400-e29b-41d4-a716-446655440000",
+      "issues": []
+    },
+    {
+      "name": "uuid in uppercase passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "value": "550E8400-E29B-41D4-A716-446655440000",
+      "issues": []
+    },
+    {
+      "name": "uuid v7 passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "value": "01890a5d-ac96-774b-bcce-b302099a8057",
+      "issues": []
+    },
+    {
+      "name": "nil uuid passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "value": "00000000-0000-0000-0000-000000000000",
+      "issues": []
+    },
+    {
+      "name": "max uuid passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "value": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+      "issues": []
+    },
+    {
+      "name": "uuid with variant c fails (strict RFC 9562)",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "value": "550e8400-e29b-41d4-c716-446655440000",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "uuid",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "uuid with version 0 fails",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "value": "550e8400-e29b-01d4-a716-446655440000",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "uuid",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "uuid with version 9 fails",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "value": "550e8400-e29b-91d4-a716-446655440000",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "uuid",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "uuid without dashes fails",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "uuid"
+      },
+      "value": "550e8400e29b41d4a716446655440000",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "uuid",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "https url passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "uri"
+      },
+      "value": "https://example.com/path?q=1",
+      "issues": []
+    },
+    {
+      "name": "mailto url passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "uri"
+      },
+      "value": "mailto:joao@example.com",
+      "issues": []
+    },
+    {
+      "name": "url without a scheme fails",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "uri"
+      },
+      "value": "example.com",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "url",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "url with a space fails",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "uri"
+      },
+      "value": "https://exa mple.com",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "url",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "date on a leap day passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "date"
+      },
+      "value": "2024-02-29",
+      "issues": []
+    },
+    {
+      "name": "date on a missing leap day fails",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "date"
+      },
+      "value": "2026-02-29",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "date",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "date with a one-digit month fails",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "date"
+      },
+      "value": "2026-1-01",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "date",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "datetime with Z passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "value": "2026-01-01T10:00:00Z",
+      "issues": []
+    },
+    {
+      "name": "datetime with fraction and offset passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "value": "2026-01-01T10:00:00.123456-03:00",
+      "issues": []
+    },
+    {
+      "name": "datetime without a zone fails",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "value": "2026-01-01T10:00:00",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "datetime",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a date is not a datetime",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "value": "2026-01-01",
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "datetime",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "number inside its bounds passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 10
+      },
+      "value": 5,
+      "issues": []
+    },
+    {
+      "name": "number under minimum",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "number",
+        "minimum": 1
+      },
+      "value": 0.5,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_small",
+          "params": {
+            "origin": "number",
+            "minimum": "1",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "number at maximum passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "number",
+        "maximum": 10
+      },
+      "value": 10,
+      "issues": []
+    },
+    {
+      "name": "number over maximum",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "number",
+        "maximum": 10
+      },
+      "value": 10.5,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_big",
+          "params": {
+            "origin": "number",
+            "maximum": "10",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "number equal to exclusiveMinimum",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "number",
+        "exclusiveMinimum": 1
+      },
+      "value": 1,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_small",
+          "params": {
+            "origin": "number",
+            "minimum": "1",
+            "inclusive": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "number equal to exclusiveMaximum",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "number",
+        "exclusiveMaximum": 10
+      },
+      "value": 10,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_big",
+          "params": {
+            "origin": "number",
+            "maximum": "10",
+            "inclusive": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "number just over exclusiveMinimum passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "number",
+        "exclusiveMinimum": 1
+      },
+      "value": 1.5,
+      "issues": []
+    },
+    {
+      "name": "fractional bound written like JavaScript",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "number",
+        "maximum": 2.5
+      },
+      "value": 3,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_big",
+          "params": {
+            "origin": "number",
+            "maximum": "2.5",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1.0 as a number over maximum 0.5",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "number",
+        "maximum": 0.5
+      },
+      "value": 1.0,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_big",
+          "params": {
+            "origin": "number",
+            "maximum": "0.5",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2.5 is a multiple of 0.5",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "number",
+        "multipleOf": 0.5
+      },
+      "value": 2.5,
+      "issues": []
+    },
+    {
+      "name": "0.3 is a multiple of 0.1 (decimal, not binary)",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "number",
+        "multipleOf": 0.1
+      },
+      "value": 0.3,
+      "issues": []
+    },
+    {
+      "name": "2.6 is not a multiple of 0.5",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "number",
+        "multipleOf": 0.5
+      },
+      "value": 2.6,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "not_multiple_of",
+          "params": {
+            "divisor": "0.5",
+            "origin": "number"
+          }
+        }
+      ]
+    },
+    {
+      "name": "bound then multipleOf, in that order",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "number",
+        "minimum": 5,
+        "multipleOf": 2
+      },
+      "value": 3,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_small",
+          "params": {
+            "origin": "number",
+            "minimum": "5",
+            "inclusive": "true"
+          }
+        },
+        {
+          "path": [
+            "value"
+          ],
+          "code": "not_multiple_of",
+          "params": {
+            "divisor": "2",
+            "origin": "number"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1.0 as an integer under minimum 2 reports origin number",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "integer",
+        "minimum": 2
+      },
+      "value": 1.0,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_small",
+          "params": {
+            "origin": "number",
+            "minimum": "2",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1.0 as an integer at minimum 1 passes",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "value": 1.0,
+      "issues": []
+    },
+    {
+      "name": "negative integer under minimum 0",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "value": -5,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_small",
+          "params": {
+            "origin": "number",
+            "minimum": "0",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "integer equal to exclusiveMaximum",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "integer",
+        "exclusiveMaximum": 100
+      },
+      "value": 100,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_big",
+          "params": {
+            "origin": "number",
+            "maximum": "100",
+            "inclusive": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "integer equal to exclusiveMinimum",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "integer",
+        "exclusiveMinimum": 0
+      },
+      "value": 0,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_small",
+          "params": {
+            "origin": "number",
+            "minimum": "0",
+            "inclusive": "false"
+          }
+        }
+      ]
+    },
+    {
+      "name": "integer not a multiple of 3",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "integer",
+        "multipleOf": 3
+      },
+      "value": 10,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "not_multiple_of",
+          "params": {
+            "divisor": "3",
+            "origin": "number"
+          }
+        }
+      ]
+    },
+    {
+      "name": "integer under minimum and not a multiple",
+      "path": [
+        "value"
+      ],
+      "rules": {
+        "type": "integer",
+        "minimum": 0,
+        "multipleOf": 2
+      },
+      "value": -1,
+      "issues": [
+        {
+          "path": [
+            "value"
+          ],
+          "code": "too_small",
+          "params": {
+            "origin": "number",
+            "minimum": "0",
+            "inclusive": "true"
+          }
+        },
+        {
+          "path": [
+            "value"
+          ],
+          "code": "not_multiple_of",
+          "params": {
+            "divisor": "2",
+            "origin": "number"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty array under minItems",
+      "path": [
+        "tags"
+      ],
+      "rules": {
+        "type": "array",
+        "minItems": 1
+      },
+      "value": [],
+      "issues": [
+        {
+          "path": [
+            "tags"
+          ],
+          "code": "too_small",
+          "params": {
+            "origin": "array",
+            "minimum": "1",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "array over maxItems",
+      "path": [
+        "tags"
+      ],
+      "rules": {
+        "type": "array",
+        "maxItems": 2
+      },
+      "value": [
+        1,
+        2,
+        3
+      ],
+      "issues": [
+        {
+          "path": [
+            "tags"
+          ],
+          "code": "too_big",
+          "params": {
+            "origin": "array",
+            "maximum": "2",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unique array passes",
+      "path": [
+        "tags"
+      ],
+      "rules": {
+        "type": "array",
+        "uniqueItems": true
+      },
+      "value": [
+        "a",
+        "b"
+      ],
+      "issues": []
+    },
+    {
+      "name": "repeat is custom unique_items at the repeat's index",
+      "path": [
+        "tags"
+      ],
+      "rules": {
+        "type": "array",
+        "uniqueItems": true
+      },
+      "value": [
+        "a",
+        "b",
+        "a"
+      ],
+      "issues": [
+        {
+          "path": [
+            "tags",
+            "2"
+          ],
+          "code": "custom",
+          "params": {
+            "origin": "array",
+            "check": "unique_items"
+          }
+        }
+      ]
+    },
+    {
+      "name": "every repeat is one issue",
+      "path": [
+        "tags"
+      ],
+      "rules": {
+        "type": "array",
+        "uniqueItems": true
+      },
+      "value": [
+        "a",
+        "a",
+        "a"
+      ],
+      "issues": [
+        {
+          "path": [
+            "tags",
+            "1"
+          ],
+          "code": "custom",
+          "params": {
+            "origin": "array",
+            "check": "unique_items"
+          }
+        },
+        {
+          "path": [
+            "tags",
+            "2"
+          ],
+          "code": "custom",
+          "params": {
+            "origin": "array",
+            "check": "unique_items"
+          }
+        }
+      ]
+    },
+    {
+      "name": "repeated numbers",
+      "path": [
+        "tags"
+      ],
+      "rules": {
+        "type": "array",
+        "uniqueItems": true
+      },
+      "value": [
+        1,
+        2,
+        1
+      ],
+      "issues": [
+        {
+          "path": [
+            "tags",
+            "2"
+          ],
+          "code": "custom",
+          "params": {
+            "origin": "array",
+            "check": "unique_items"
+          }
+        }
+      ]
+    },
+    {
+      "name": "count before uniqueness",
+      "path": [
+        "tags"
+      ],
+      "rules": {
+        "type": "array",
+        "maxItems": 2,
+        "uniqueItems": true
+      },
+      "value": [
+        "a",
+        "a",
+        "b"
+      ],
+      "issues": [
+        {
+          "path": [
+            "tags"
+          ],
+          "code": "too_big",
+          "params": {
+            "origin": "array",
+            "maximum": "2",
+            "inclusive": "true"
+          }
+        },
+        {
+          "path": [
+            "tags",
+            "1"
+          ],
+          "code": "custom",
+          "params": {
+            "origin": "array",
+            "check": "unique_items"
+          }
+        }
+      ]
+    },
+    {
+      "name": "item rules run at the item's index",
+      "path": [
+        "tags"
+      ],
+      "rules": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "value": [
+        "ok",
+        ""
+      ],
+      "issues": [
+        {
+          "path": [
+            "tags",
+            "1"
+          ],
+          "code": "too_small",
+          "params": {
+            "origin": "string",
+            "minimum": "1",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "nested objects build the path",
+      "path": [
+        "owner",
+        "contact",
+        "email"
+      ],
+      "rules": {
+        "type": "string",
+        "format": "email"
+      },
+      "value": "nope",
+      "issues": [
+        {
+          "path": [
+            "owner",
+            "contact",
+            "email"
+          ],
+          "code": "invalid_format",
+          "params": {
+            "format": "email",
+            "origin": "string"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an array item inside an object",
+      "path": [
+        "pets",
+        "0",
+        "name"
+      ],
+      "rules": {
+        "type": "string",
+        "minLength": 1
+      },
+      "value": "",
+      "issues": [
+        {
+          "path": [
+            "pets",
+            "0",
+            "name"
+          ],
+          "code": "too_small",
+          "params": {
+            "origin": "string",
+            "minimum": "1",
+            "inclusive": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unknown string enum value",
+      "path": [
+        "status"
+      ],
+      "rules": {
+        "type": "enum",
+        "values": [
+          "available",
+          "pending",
+          "sold"
+        ]
+      },
+      "value": "lost",
+      "issues": [
+        {
+          "path": [
+            "status"
+          ],
+          "code": "invalid_value",
+          "params": {
+            "values": "available|pending|sold"
+          }
+        }
+      ]
+    },
+    {
+      "name": "known string enum value passes",
+      "path": [
+        "status"
+      ],
+      "rules": {
+        "type": "enum",
+        "values": [
+          "available",
+          "pending",
+          "sold"
+        ]
+      },
+      "value": "sold",
+      "issues": []
+    },
+    {
+      "name": "unknown integer enum value",
+      "path": [
+        "priority"
+      ],
+      "rules": {
+        "type": "enum",
+        "values": [
+          1,
+          2,
+          3
+        ]
+      },
+      "value": 4,
+      "issues": [
+        {
+          "path": [
+            "priority"
+          ],
+          "code": "invalid_value",
+          "params": {
+            "values": "1|2|3"
+          }
+        }
+      ]
+    }
+  ]
+}

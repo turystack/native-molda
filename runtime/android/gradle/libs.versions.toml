@@ -1,0 +1,19 @@
+# AGP and Kotlin are native-ui/android's (AGP 8.9 is the ceiling of the installed Android Studio; Kotlin 2.1.21 is
+# ../kotlin's). WorkManager 2.10.0 builds with compileSdk 35 and is well over two weeks old.
+[versions]
+agp = "8.9.3"
+kotlin = "2.1.21"
+compileSdk = "35"
+# Pinned to the build tools native-ui uses, already installed: unpinned, AGP installs its own default (35.0.0).
+buildTools = "35.0.1"
+minSdk = "26"
+work = "2.10.0"
+junit = "4.13.2"
+
+[libraries]
+work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+
+[plugins]
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

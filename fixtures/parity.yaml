@@ -1,0 +1,219 @@
+openapi: 3.0.3
+# The shapes where the Swift and Kotlin generators used to part ways: a decimal kept as a string, a
+# required nullable property, a default the client sends, an inline discriminated union, a 2xx
+# beside a 3xx, enum values that need a derived case name, a multipart and a url-encoded body, a
+# float and bytes (`format: byte`: Swift `Data`, Kotlin `ByteArray`, base64 on the wire), and a
+# deprecated enum (with the native-ui options, which must build without a deprecation warning).
+# Both end-to-end gates generate it and run the same behaviour tests against it.
+info:
+  title: Parity
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+tags:
+  - name: invoice
+    description: Invoices and their receipts.
+paths:
+  /invoices:
+    post:
+      operationId: createInvoice
+      tags: [invoice]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Invoice'
+      responses:
+        '200':
+          description: An invoice with the same content already existed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invoice'
+        '303':
+          description: Created elsewhere; never a success.
+        '422':
+          description: Invalid.
+          x-error-codes:
+            - invoice.invalid_amount
+            - unknown
+  /invoices/{invoice_id}/receipt:
+    post:
+      operationId: uploadReceipt
+      tags: [invoice]
+      parameters:
+        - in: path
+          name: invoice_id
+          required: true
+          schema:
+            type: integer
+            format: int64
+        # Takes the name `progress`: the progress handler becomes `transferProgress` on both platforms.
+        - in: query
+          name: progress
+          schema:
+            type: string
+        # Takes the name `timeout`: the per-call timeout becomes `transferTimeout` on both platforms.
+        - in: query
+          name: timeout
+          schema:
+            type: integer
+            format: int32
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                caption:
+                  type: string
+                tags:
+                  type: array
+                  items:
+                    type: string
+                amount:
+                  type: string
+                  format: decimal
+                status:
+                  $ref: '#/components/schemas/InvoiceStatus'
+                metadata:
+                  type: object
+                  properties:
+                    source:
+                      type: string
+      responses:
+        '204':
+          description: Stored.
+  /events:
+    get:
+      operationId: listEvents
+      tags: [event]
+      parameters:
+        - in: query
+          name: above
+          schema:
+            type: string
+            format: decimal
+        - in: query
+          name: priority
+          schema:
+            $ref: '#/components/schemas/Priority'
+      responses:
+        '200':
+          description: The events.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+  /sessions:
+    post:
+      operationId: signIn
+      tags: [session]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [user_name, note]
+              properties:
+                user_name:
+                  type: string
+                remember:
+                  type: boolean
+                scopes:
+                  type: array
+                  items:
+                    type: string
+                note:
+                  type: string
+                  nullable: true
+      responses:
+        '204':
+          description: Signed in.
+components:
+  schemas:
+    Invoice:
+      type: object
+      required: [amount, assignee]
+      properties:
+        invoice_id:
+          type: string
+          format: uuid
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+        assignee:
+          type: string
+          nullable: true
+        currency:
+          type: string
+          default: BRL
+        memo:
+          type: string
+        exchange_rate:
+          type: number
+          format: float
+        signature:
+          type: string
+          format: byte
+        status:
+          $ref: '#/components/schemas/InvoiceStatus'
+        channel:
+          $ref: '#/components/schemas/InvoiceChannel'
+    InvoiceChannel:
+      type: string
+      enum: [email, paper]
+      deprecated: true
+      description: How the invoice reaches the customer; paper is going away.
+    InvoiceStatus:
+      type: string
+      enum: [draft, paid, raw, 2fa, unknown, a-b, a_b]
+    Priority:
+      type: integer
+      enum: [1, 2, -1]
+    Event:
+      oneOf:
+        - type: object
+          required: [type]
+          properties:
+            type:
+              type: string
+              enum: [created]
+            invoice_id:
+              type: string
+        - type: object
+          required: [type]
+          properties:
+            type:
+              type: string
+              enum: [paid, refunded]
+            amount:
+              type: string
+              format: decimal
+        - $ref: '#/components/schemas/EventNote'
+      discriminator:
+        propertyName: type
+    EventNote:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+        text:
+          type: string

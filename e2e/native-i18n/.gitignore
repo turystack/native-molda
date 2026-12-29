@@ -1,0 +1,3 @@
+.work/
+# Kotlin's own directory of the Android build (a relative kotlin.project.persistent.dir breaks the included native-i18n module)
+android/.kotlin/

@@ -1,0 +1,2553 @@
+{
+  "about": [
+    "Timeline scenarios for the State layer (ARCHITECTURE.md, 'State (phase 2)'), replayed by MoldaQueryTests (Swift) and QueryScenarioTest (Kotlin) on a virtual clock.",
+    "The client is made with `client`; time starts at `start`. Each event runs at `at` milliseconds, in order; the clock is advanced to it first and every timer due on the way fires.",
+    "A key is written as QueryKey.description spells it: path segments joined by '/', then '?name=value' pairs (names sorted). The empty text is the empty path, the prefix of every key.",
+    "Fetch number n of a key (counting retries, from 1) follows fetches[key][n-1], else a success after 100 ms. An outcome is { milliseconds, failure?: 'network'|'api', status?, code?, retryAfterSeconds? }.",
+    "A read answers the text '<key>#<n>'. A paged read (observeInfinite, pageCount) answers page p (the first has cursor null, page p has cursor 'p') as '<key>@<p>#<n>'; a page's next cursor is 'p+1' while p+1 < pageCount.",
+    "Events: observe (observer, key, options; observing a stopped observer again takes no key or the same one), stop (observer), refetch (observer), update (observer, key?, options?), setData (key, data), invalidate (key: a prefix), cancel (key: a prefix), foreground, reconnect, clear, observeInfinite (observer, key, pageCount, options), fetchNextPage (observer), mutate / perform (mutation, milliseconds, failure/status/code, optimistic: { key, data }, invalidates: [prefix]), cancelPerform (mutation), expect.",
+    "options: staleTimeMilliseconds, enabled, refetchIntervalMilliseconds, keepPrevious, placeholder, refetchOnForeground (default true), retry ('never', or 'everyFailure': a wait of 1000 ms after each of the first three failures, whatever the error).",
+    "A scenario's onSessionExpired: 'clear' makes the sessionExpired hook call clear() after counting.",
+    "perform (mutation, as mutate) sends a write in a task the scenario can cancel with cancelPerform (mutation).",
+    "A mutation answers '<mutation>#<n>'. With optimistic it cancels the key's fetches, snapshots it, sets the data; on failure it restores the snapshot. invalidates is applied on success.",
+    "expect checks only what it lists: calls (fetches per key), mutationCalls, sessionExpired (times the hook ran), observers (status, isFetching, isPlaceholder, data, error; for a paged read pages, hasNextPage, isFetchingNextPage), cache (getQueryState of a key: status, isFetching, data; null means not cached), mutations (status, data, error).",
+    "error is 'network', 'decoding', or '<status>' followed by ' <code>' when the answer has one; null is none. An observer's state is its state while it observes, and current (read from the cache) after it stopped."
+  ],
+  "start": "2026-11-22T12:00:00.000Z",
+  "client": {
+    "staleTimeMilliseconds": 30000,
+    "gcTimeMilliseconds": 300000
+  },
+  "scenarios": [
+    {
+      "name": "five observers starting together fetch once",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "c",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "d",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "e",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 50,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "a": {
+              "status": "pending",
+              "isFetching": true,
+              "data": null
+            },
+            "b": {
+              "status": "pending",
+              "isFetching": true,
+              "data": null
+            },
+            "c": {
+              "status": "pending",
+              "isFetching": true,
+              "data": null
+            },
+            "d": {
+              "status": "pending",
+              "isFetching": true,
+              "data": null
+            },
+            "e": {
+              "status": "pending",
+              "isFetching": true,
+              "data": null
+            }
+          }
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "a": {
+              "status": "success",
+              "isFetching": false,
+              "data": "role/listRoles#1"
+            },
+            "b": {
+              "status": "success",
+              "isFetching": false,
+              "data": "role/listRoles#1"
+            },
+            "c": {
+              "status": "success",
+              "isFetching": false,
+              "data": "role/listRoles#1"
+            },
+            "d": {
+              "status": "success",
+              "isFetching": false,
+              "data": "role/listRoles#1"
+            },
+            "e": {
+              "status": "success",
+              "isFetching": false,
+              "data": "role/listRoles#1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "an observer joining a fetch in flight does not start another",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 60,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "b": {
+              "status": "success",
+              "data": "role/listRoles#1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a fresh answer is shown and not fetched again",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 200,
+          "do": "stop",
+          "observer": "a"
+        },
+        {
+          "at": 30099,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 30099,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "b": {
+              "status": "success",
+              "isFetching": false,
+              "data": "role/listRoles#1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a stale answer is shown while it is fetched again",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 200,
+          "do": "stop",
+          "observer": "a"
+        },
+        {
+          "at": 30100,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 30100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          },
+          "observers": {
+            "b": {
+              "status": "success",
+              "isFetching": true,
+              "data": "role/listRoles#1"
+            }
+          }
+        },
+        {
+          "at": 30200,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          },
+          "observers": {
+            "b": {
+              "status": "success",
+              "isFetching": false,
+              "data": "role/listRoles#2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "an observer's staleTime overrides the client's",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 200,
+          "do": "stop",
+          "observer": "a"
+        },
+        {
+          "at": 30100,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/listRoles",
+          "options": {
+            "staleTimeMilliseconds": 60000
+          }
+        },
+        {
+          "at": 30100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          }
+        },
+        {
+          "at": 30200,
+          "do": "stop",
+          "observer": "b"
+        },
+        {
+          "at": 30300,
+          "do": "observe",
+          "observer": "c",
+          "key": "role/listRoles",
+          "options": {
+            "staleTimeMilliseconds": 0
+          }
+        },
+        {
+          "at": 30300,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "refetch fetches a fresh answer",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 500,
+          "do": "refetch",
+          "observer": "a"
+        },
+        {
+          "at": 500,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          },
+          "observers": {
+            "a": {
+              "isFetching": true,
+              "data": "role/listRoles#1"
+            }
+          }
+        },
+        {
+          "at": 600,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "isFetching": false,
+              "data": "role/listRoles#2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "the entry is dropped gcTime after its last observer leaves",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 200,
+          "do": "stop",
+          "observer": "a"
+        },
+        {
+          "at": 300199,
+          "do": "expect",
+          "cache": {
+            "role/listRoles": {
+              "status": "success",
+              "data": "role/listRoles#1"
+            }
+          }
+        },
+        {
+          "at": 300200,
+          "do": "expect",
+          "cache": {
+            "role/listRoles": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "an observer coming back within gcTime keeps the entry",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 200,
+          "do": "stop",
+          "observer": "a"
+        },
+        {
+          "at": 100000,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 300200,
+          "do": "expect",
+          "cache": {
+            "role/listRoles": {
+              "status": "success"
+            }
+          }
+        },
+        {
+          "at": 400000,
+          "do": "stop",
+          "observer": "b"
+        },
+        {
+          "at": 699999,
+          "do": "expect",
+          "cache": {
+            "role/listRoles": {
+              "status": "success"
+            }
+          }
+        },
+        {
+          "at": 700000,
+          "do": "expect",
+          "cache": {
+            "role/listRoles": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "an entry set with no observer is dropped gcTime later",
+      "events": [
+        {
+          "at": 0,
+          "do": "setData",
+          "key": "role/listRoles",
+          "data": "seed"
+        },
+        {
+          "at": 299999,
+          "do": "expect",
+          "cache": {
+            "role/listRoles": {
+              "status": "success",
+              "data": "seed"
+            }
+          }
+        },
+        {
+          "at": 300000,
+          "do": "expect",
+          "cache": {
+            "role/listRoles": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "setData seeds a fresh answer",
+      "events": [
+        {
+          "at": 0,
+          "do": "setData",
+          "key": "role/listRoles",
+          "data": "seed"
+        },
+        {
+          "at": 10,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 10,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 0
+          },
+          "observers": {
+            "a": {
+              "status": "success",
+              "isFetching": false,
+              "data": "seed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalidate refetches only the observed entries under the prefix",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "list",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "one",
+          "key": "role/getRole?roleId=1"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "pets",
+          "key": "pet/listPets"
+        },
+        {
+          "at": 200,
+          "do": "stop",
+          "observer": "one"
+        },
+        {
+          "at": 1000,
+          "do": "invalidate",
+          "key": "role"
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2,
+            "role/getRole?roleId=1": 1,
+            "pet/listPets": 1
+          },
+          "observers": {
+            "list": {
+              "isFetching": true,
+              "data": "role/listRoles#1"
+            }
+          }
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "observers": {
+            "list": {
+              "isFetching": false,
+              "data": "role/listRoles#2"
+            }
+          }
+        },
+        {
+          "at": 2000,
+          "do": "observe",
+          "observer": "again",
+          "key": "role/getRole?roleId=1"
+        },
+        {
+          "at": 2000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2,
+            "role/getRole?roleId=1": 2,
+            "pet/listPets": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalidate by parameters reaches only that key",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "one",
+          "key": "role/getRole?roleId=1"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "two",
+          "key": "role/getRole?roleId=2"
+        },
+        {
+          "at": 1000,
+          "do": "invalidate",
+          "key": "role/getRole?roleId=2"
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "calls": {
+            "role/getRole?roleId=1": 1,
+            "role/getRole?roleId=2": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalidate during a fetch starts it again",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 50,
+          "do": "invalidate",
+          "key": "role"
+        },
+        {
+          "at": 50,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          }
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "pending",
+              "isFetching": true,
+              "data": null
+            }
+          }
+        },
+        {
+          "at": 150,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          },
+          "observers": {
+            "a": {
+              "status": "success",
+              "isFetching": false,
+              "data": "role/listRoles#2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a 503 is retried once after 1000 ms",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 503
+          },
+          {
+            "milliseconds": 100
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "a": {
+              "status": "pending",
+              "isFetching": true,
+              "error": null
+            }
+          }
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          }
+        },
+        {
+          "at": 1200,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "success",
+              "isFetching": false,
+              "data": "role/listRoles#2",
+              "error": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a second 503 is a failure",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 503
+          },
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 503
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 1200,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          },
+          "observers": {
+            "a": {
+              "status": "failure",
+              "isFetching": false,
+              "data": null,
+              "error": "503"
+            }
+          }
+        },
+        {
+          "at": 10000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "a network failure is retried once",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 100,
+            "failure": "network"
+          },
+          {
+            "milliseconds": 100
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 1200,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          },
+          "observers": {
+            "a": {
+              "status": "success",
+              "data": "role/listRoles#2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a 404 is not retried",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 404,
+            "code": "role.not_found"
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "a": {
+              "status": "failure",
+              "isFetching": false,
+              "error": "404 role.not_found"
+            }
+          }
+        },
+        {
+          "at": 5000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "a 429 waits its Retry-After",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 429,
+            "retryAfterSeconds": 3
+          },
+          {
+            "milliseconds": 100
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 3099,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          }
+        },
+        {
+          "at": 3100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          }
+        },
+        {
+          "at": 3200,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "success",
+              "data": "role/listRoles#2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a Retry-After over 5 s is not waited for",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 503,
+            "retryAfterSeconds": 6
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "a": {
+              "status": "failure",
+              "error": "503"
+            }
+          }
+        },
+        {
+          "at": 10000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "retry never does not retry a 503",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 503
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles",
+          "options": {
+            "retry": "never"
+          }
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "a": {
+              "status": "failure",
+              "error": "503"
+            }
+          }
+        },
+        {
+          "at": 5000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "a failed refetch keeps the data",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 100
+          },
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 404
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 200,
+          "do": "stop",
+          "observer": "a"
+        },
+        {
+          "at": 40000,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 40100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          },
+          "observers": {
+            "b": {
+              "status": "failure",
+              "isFetching": false,
+              "data": "role/listRoles#1",
+              "error": "404"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a session that ended is reported once and never retried",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 401,
+            "code": "access.unauthorized"
+          }
+        ],
+        "pet/listPets": [
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 401,
+            "code": "access.unauthorized"
+          }
+        ],
+        "role/getRole?roleId=1": [
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 401,
+            "code": "access.unauthorized"
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "b",
+          "key": "pet/listPets"
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "sessionExpired": 1,
+          "calls": {
+            "role/listRoles": 1,
+            "pet/listPets": 1
+          },
+          "observers": {
+            "a": {
+              "status": "failure",
+              "error": "401 access.unauthorized"
+            },
+            "b": {
+              "status": "failure"
+            }
+          }
+        },
+        {
+          "at": 500,
+          "do": "observe",
+          "observer": "c",
+          "key": "role/getRole?roleId=1"
+        },
+        {
+          "at": 600,
+          "do": "expect",
+          "sessionExpired": 1,
+          "calls": {
+            "role/getRole?roleId=1": 1
+          }
+        },
+        {
+          "at": 5000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1,
+            "pet/listPets": 1,
+            "role/getRole?roleId=1": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "clear forgets the answers and the session's end",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 401,
+            "code": "access.unauthorized"
+          },
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 401,
+            "code": "access.unauthorized"
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "sessionExpired": 1
+        },
+        {
+          "at": 200,
+          "do": "stop",
+          "observer": "a"
+        },
+        {
+          "at": 300,
+          "do": "clear"
+        },
+        {
+          "at": 300,
+          "do": "expect",
+          "cache": {
+            "role/listRoles": null
+          }
+        },
+        {
+          "at": 400,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 500,
+          "do": "expect",
+          "sessionExpired": 2,
+          "calls": {
+            "role/listRoles": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "coming back to the foreground refetches the observed stale entries",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "stale",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "fresh",
+          "key": "pet/listPets",
+          "options": {
+            "staleTimeMilliseconds": 60000
+          }
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "gone",
+          "key": "role/getRole?roleId=1"
+        },
+        {
+          "at": 200,
+          "do": "stop",
+          "observer": "gone"
+        },
+        {
+          "at": 30100,
+          "do": "foreground"
+        },
+        {
+          "at": 30100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2,
+            "pet/listPets": 1,
+            "role/getRole?roleId=1": 1
+          }
+        },
+        {
+          "at": 30200,
+          "do": "expect",
+          "observers": {
+            "stale": {
+              "data": "role/listRoles#2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "coming back to the foreground leaves a fresh entry alone",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 1000,
+          "do": "foreground"
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "an observer with refetchOnForeground off is not fetched on return, but is on reconnect",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "quiet",
+          "key": "role/listRoles",
+          "options": {
+            "refetchOnForeground": false
+          }
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "eager",
+          "key": "pet/listPets"
+        },
+        {
+          "at": 30100,
+          "do": "foreground"
+        },
+        {
+          "at": 30100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1,
+            "pet/listPets": 2
+          }
+        },
+        {
+          "at": 30300,
+          "do": "reconnect"
+        },
+        {
+          "at": 30300,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2,
+            "pet/listPets": 2
+          }
+        },
+        {
+          "at": 30400,
+          "do": "expect",
+          "observers": {
+            "quiet": {
+              "data": "role/listRoles#2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "one observer of a key with refetchOnForeground on is enough to fetch it on return",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "quiet",
+          "key": "role/listRoles",
+          "options": {
+            "refetchOnForeground": false
+          }
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "eager",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 30100,
+          "do": "foreground"
+        },
+        {
+          "at": 30100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          }
+        },
+        {
+          "at": 30200,
+          "do": "expect",
+          "observers": {
+            "quiet": {
+              "data": "role/listRoles#2"
+            },
+            "eager": {
+              "data": "role/listRoles#2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a connection coming back refetches the observed stale entries",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "stale",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "disabled",
+          "key": "pet/listPets",
+          "options": {
+            "enabled": false
+          }
+        },
+        {
+          "at": 30100,
+          "do": "reconnect"
+        },
+        {
+          "at": 30100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2,
+            "pet/listPets": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "refetchInterval fetches while observed",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles",
+          "options": {
+            "refetchIntervalMilliseconds": 1000
+          }
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          }
+        },
+        {
+          "at": 2000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 3
+          }
+        },
+        {
+          "at": 2500,
+          "do": "stop",
+          "observer": "a"
+        },
+        {
+          "at": 6000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "the last observer leaving cancels the fetch",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 1000
+          },
+          {
+            "milliseconds": 1000
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 500,
+          "do": "stop",
+          "observer": "a"
+        },
+        {
+          "at": 500,
+          "do": "expect",
+          "cache": {
+            "role/listRoles": {
+              "status": "pending",
+              "isFetching": false,
+              "data": null
+            }
+          }
+        },
+        {
+          "at": 2000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "cache": {
+            "role/listRoles": {
+              "status": "pending",
+              "data": null
+            }
+          }
+        },
+        {
+          "at": 3000,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 4000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          },
+          "observers": {
+            "b": {
+              "status": "success",
+              "data": "role/listRoles#2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "an observer leaving while another stays does not cancel",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 1000
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 500,
+          "do": "stop",
+          "observer": "a"
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "b": {
+              "status": "success",
+              "data": "role/listRoles#1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "cancel stops the fetch and keeps the data",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 30100,
+          "do": "refetch",
+          "observer": "a"
+        },
+        {
+          "at": 30150,
+          "do": "cancel",
+          "key": "role"
+        },
+        {
+          "at": 30150,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "success",
+              "isFetching": false,
+              "data": "role/listRoles#1"
+            }
+          }
+        },
+        {
+          "at": 31000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          },
+          "observers": {
+            "a": {
+              "data": "role/listRoles#1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a disabled observer fetches once enabled",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles",
+          "options": {
+            "enabled": false
+          }
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 0
+          },
+          "observers": {
+            "a": {
+              "status": "pending",
+              "isFetching": false
+            }
+          }
+        },
+        {
+          "at": 1000,
+          "do": "update",
+          "observer": "a",
+          "options": {
+            "enabled": true
+          }
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          }
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "success",
+              "data": "role/listRoles#1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "keepPrevious shows the previous data while the new key loads",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles?page=1",
+          "options": {
+            "keepPrevious": true
+          }
+        },
+        {
+          "at": 200,
+          "do": "update",
+          "observer": "a",
+          "key": "role/listRoles?page=2"
+        },
+        {
+          "at": 250,
+          "do": "expect",
+          "calls": {
+            "role/listRoles?page=2": 1
+          },
+          "observers": {
+            "a": {
+              "status": "success",
+              "isFetching": true,
+              "isPlaceholder": true,
+              "data": "role/listRoles?page=1#1"
+            }
+          }
+        },
+        {
+          "at": 300,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "success",
+              "isFetching": false,
+              "isPlaceholder": false,
+              "data": "role/listRoles?page=2#1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "without keepPrevious a new key starts empty",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles?page=1"
+        },
+        {
+          "at": 200,
+          "do": "update",
+          "observer": "a",
+          "key": "role/listRoles?page=2"
+        },
+        {
+          "at": 250,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "pending",
+              "isFetching": true,
+              "isPlaceholder": false,
+              "data": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a placeholder shows until the answer",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles",
+          "options": {
+            "placeholder": "placeholder"
+          }
+        },
+        {
+          "at": 50,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "a": {
+              "status": "success",
+              "isFetching": true,
+              "isPlaceholder": true,
+              "data": "placeholder"
+            }
+          }
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "isPlaceholder": false,
+              "data": "role/listRoles#1"
+            }
+          },
+          "cache": {
+            "role/listRoles": {
+              "data": "role/listRoles#1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a failed mutation rolls the optimistic value back",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "list",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 1000,
+          "do": "mutate",
+          "mutation": "create",
+          "milliseconds": 100,
+          "failure": "api",
+          "status": 422,
+          "optimistic": {
+            "key": "role/listRoles",
+            "data": "optimistic"
+          },
+          "invalidates": [
+            "role"
+          ]
+        },
+        {
+          "at": 1050,
+          "do": "expect",
+          "observers": {
+            "list": {
+              "data": "optimistic"
+            }
+          },
+          "mutations": {
+            "create": {
+              "status": "pending"
+            }
+          }
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "list": {
+              "status": "success",
+              "data": "role/listRoles#1"
+            }
+          },
+          "mutations": {
+            "create": {
+              "status": "failure",
+              "error": "422",
+              "data": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a successful mutation invalidates its prefix",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "list",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "pets",
+          "key": "pet/listPets"
+        },
+        {
+          "at": 1000,
+          "do": "mutate",
+          "mutation": "create",
+          "milliseconds": 100,
+          "optimistic": {
+            "key": "role/listRoles",
+            "data": "optimistic"
+          },
+          "invalidates": [
+            "role"
+          ]
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2,
+            "pet/listPets": 1
+          },
+          "observers": {
+            "list": {
+              "isFetching": true,
+              "data": "optimistic"
+            }
+          },
+          "mutations": {
+            "create": {
+              "status": "success",
+              "data": "create#1"
+            }
+          }
+        },
+        {
+          "at": 1200,
+          "do": "expect",
+          "observers": {
+            "list": {
+              "isFetching": false,
+              "data": "role/listRoles#2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a mutation is never retried",
+      "events": [
+        {
+          "at": 0,
+          "do": "mutate",
+          "mutation": "create",
+          "milliseconds": 100,
+          "failure": "api",
+          "status": 503
+        },
+        {
+          "at": 5000,
+          "do": "expect",
+          "mutationCalls": {
+            "create": 1
+          },
+          "mutations": {
+            "create": {
+              "status": "failure",
+              "error": "503"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a mutation whose session ended reports it",
+      "events": [
+        {
+          "at": 0,
+          "do": "mutate",
+          "mutation": "create",
+          "milliseconds": 100,
+          "failure": "api",
+          "status": 401,
+          "code": "access.unauthorized"
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "sessionExpired": 1,
+          "mutations": {
+            "create": {
+              "status": "failure",
+              "error": "401 access.unauthorized"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "pages load one at a time until there is no next one",
+      "events": [
+        {
+          "at": 0,
+          "do": "observeInfinite",
+          "observer": "i",
+          "key": "role/listRoles/infinite",
+          "pageCount": 3
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 1
+          },
+          "observers": {
+            "i": {
+              "status": "success",
+              "pages": [
+                "role/listRoles/infinite@0#1"
+              ],
+              "hasNextPage": true
+            }
+          }
+        },
+        {
+          "at": 200,
+          "do": "fetchNextPage",
+          "observer": "i"
+        },
+        {
+          "at": 250,
+          "do": "expect",
+          "observers": {
+            "i": {
+              "isFetching": true,
+              "isFetchingNextPage": true
+            }
+          }
+        },
+        {
+          "at": 300,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 2
+          },
+          "observers": {
+            "i": {
+              "pages": [
+                "role/listRoles/infinite@0#1",
+                "role/listRoles/infinite@1#2"
+              ],
+              "hasNextPage": true,
+              "isFetchingNextPage": false
+            }
+          }
+        },
+        {
+          "at": 400,
+          "do": "fetchNextPage",
+          "observer": "i"
+        },
+        {
+          "at": 500,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 3
+          },
+          "observers": {
+            "i": {
+              "pages": [
+                "role/listRoles/infinite@0#1",
+                "role/listRoles/infinite@1#2",
+                "role/listRoles/infinite@2#3"
+              ],
+              "hasNextPage": false
+            }
+          }
+        },
+        {
+          "at": 600,
+          "do": "fetchNextPage",
+          "observer": "i"
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "fetchNextPage during a fetch does nothing",
+      "events": [
+        {
+          "at": 0,
+          "do": "observeInfinite",
+          "observer": "i",
+          "key": "role/listRoles/infinite",
+          "pageCount": 3
+        },
+        {
+          "at": 50,
+          "do": "fetchNextPage",
+          "observer": "i"
+        },
+        {
+          "at": 500,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 1
+          },
+          "observers": {
+            "i": {
+              "pages": [
+                "role/listRoles/infinite@0#1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "an invalidated paged read refetches every loaded page in order",
+      "events": [
+        {
+          "at": 0,
+          "do": "observeInfinite",
+          "observer": "i",
+          "key": "role/listRoles/infinite",
+          "pageCount": 3
+        },
+        {
+          "at": 200,
+          "do": "fetchNextPage",
+          "observer": "i"
+        },
+        {
+          "at": 1000,
+          "do": "invalidate",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 1050,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 3
+          },
+          "observers": {
+            "i": {
+              "isFetching": true,
+              "isFetchingNextPage": false,
+              "pages": [
+                "role/listRoles/infinite@0#1",
+                "role/listRoles/infinite@1#2"
+              ]
+            }
+          }
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 4
+          }
+        },
+        {
+          "at": 1200,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 4
+          },
+          "observers": {
+            "i": {
+              "isFetching": false,
+              "pages": [
+                "role/listRoles/infinite@0#3",
+                "role/listRoles/infinite@1#4"
+              ],
+              "hasNextPage": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a paged read's refetchInterval refetches its loaded pages",
+      "events": [
+        {
+          "at": 0,
+          "do": "observeInfinite",
+          "observer": "i",
+          "key": "role/listRoles/infinite",
+          "pageCount": 3,
+          "options": {
+            "refetchIntervalMilliseconds": 1000
+          }
+        },
+        {
+          "at": 200,
+          "do": "fetchNextPage",
+          "observer": "i"
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 3
+          }
+        },
+        {
+          "at": 1200,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 4
+          },
+          "observers": {
+            "i": {
+              "isFetching": false,
+              "pages": [
+                "role/listRoles/infinite@0#3",
+                "role/listRoles/infinite@1#4"
+              ]
+            }
+          }
+        },
+        {
+          "at": 2200,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 6
+          }
+        },
+        {
+          "at": 2500,
+          "do": "stop",
+          "observer": "i"
+        },
+        {
+          "at": 5000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "a failed next page keeps the loaded pages",
+      "fetches": {
+        "role/listRoles/infinite": [
+          {
+            "milliseconds": 100
+          },
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 404
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observeInfinite",
+          "observer": "i",
+          "key": "role/listRoles/infinite",
+          "pageCount": 3
+        },
+        {
+          "at": 200,
+          "do": "fetchNextPage",
+          "observer": "i"
+        },
+        {
+          "at": 300,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 2
+          },
+          "observers": {
+            "i": {
+              "status": "failure",
+              "error": "404",
+              "pages": [
+                "role/listRoles/infinite@0#1"
+              ],
+              "hasNextPage": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "invalidate leaves an entry whose only observer is disabled",
+      "events": [
+        {
+          "at": 0,
+          "do": "setData",
+          "key": "role/listRoles",
+          "data": "seed"
+        },
+        {
+          "at": 10,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles",
+          "options": {
+            "enabled": false
+          }
+        },
+        {
+          "at": 1000,
+          "do": "invalidate",
+          "key": "role"
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 0
+          },
+          "observers": {
+            "a": {
+              "isFetching": false,
+              "data": "seed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a session that ended is not retried by a policy that retries everything",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 401,
+            "code": "access.unauthorized"
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles",
+          "options": {
+            "retry": "everyFailure"
+          }
+        },
+        {
+          "at": 5000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "sessionExpired": 1,
+          "observers": {
+            "a": {
+              "status": "failure",
+              "error": "401 access.unauthorized"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a policy that retries everything retries a 404",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 404
+          },
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 404
+          },
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 404
+          },
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 404
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles",
+          "options": {
+            "retry": "everyFailure"
+          }
+        },
+        {
+          "at": 5000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 4
+          },
+          "observers": {
+            "a": {
+              "status": "failure",
+              "error": "404"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "clear empties an observed entry and leaves it stale until invalidated",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 500,
+          "do": "clear"
+        },
+        {
+          "at": 500,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "a": {
+              "status": "pending",
+              "isFetching": false,
+              "data": null
+            }
+          },
+          "cache": {
+            "role/listRoles": {
+              "status": "pending",
+              "data": null
+            }
+          }
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          }
+        },
+        {
+          "at": 1000,
+          "do": "invalidate",
+          "key": ""
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          }
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "success",
+              "data": "role/listRoles#2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "clear during a fetch cancels it",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 50,
+          "do": "clear"
+        },
+        {
+          "at": 50,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "pending",
+              "isFetching": false,
+              "data": null
+            }
+          }
+        },
+        {
+          "at": 200,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "a": {
+              "status": "pending",
+              "data": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a sessionExpired hook that clears is not undone",
+      "onSessionExpired": "clear",
+      "fetches": {
+        "role/listRoles": [
+          {
+            "milliseconds": 100,
+            "failure": "api",
+            "status": 401,
+            "code": "access.unauthorized"
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "sessionExpired": 1,
+          "calls": {
+            "role/listRoles": 1
+          },
+          "observers": {
+            "a": {
+              "status": "pending",
+              "isFetching": false,
+              "data": null,
+              "error": null
+            }
+          }
+        },
+        {
+          "at": 5000,
+          "do": "expect",
+          "sessionExpired": 1,
+          "calls": {
+            "role/listRoles": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "a cancelled write is neither rolled back nor kept: its prefix is fetched again",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "list",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 1000,
+          "do": "perform",
+          "mutation": "create",
+          "milliseconds": 500,
+          "optimistic": {
+            "key": "role/listRoles",
+            "data": "optimistic"
+          },
+          "invalidates": [
+            "role"
+          ]
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "observers": {
+            "list": {
+              "data": "optimistic"
+            }
+          },
+          "mutations": {
+            "create": {
+              "status": "pending"
+            }
+          }
+        },
+        {
+          "at": 1200,
+          "do": "cancelPerform",
+          "mutation": "create"
+        },
+        {
+          "at": 1200,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          },
+          "observers": {
+            "list": {
+              "isFetching": true,
+              "data": "optimistic"
+            }
+          },
+          "mutations": {
+            "create": {
+              "status": "idle",
+              "error": null
+            }
+          }
+        },
+        {
+          "at": 1300,
+          "do": "expect",
+          "observers": {
+            "list": {
+              "isFetching": false,
+              "data": "role/listRoles#2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a stopped observer still reads the cache",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 200,
+          "do": "stop",
+          "observer": "a"
+        },
+        {
+          "at": 300,
+          "do": "setData",
+          "key": "role/listRoles",
+          "data": "seed"
+        },
+        {
+          "at": 300,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "success",
+              "data": "seed"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

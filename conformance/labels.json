@@ -1,0 +1,77 @@
+{
+  "about": [
+    "Each case decodes `value` as the generated enum `type` of `fixture` (EdgeCases = fixtures/edge-cases.yaml, Parity = fixtures/parity.yaml) and checks its labelKey; optionId, when given, is its option id (Swift `option.id`, Kotlin `option.id`), which reads back as the same value; resolvedLabelKey, when given, is the labelKey of `resolved` (the x-fallback).",
+    "A key is <namespace>.enums.<Type>.<case>: namespace the identifier of the owning tag, case the model's case name. An unknown value's key is unknownKey.",
+    "Read by the end-to-end gates: e2e/swift (LabelTests.swift) and e2e/kotlin (LabelTest.kt)."
+  ],
+  "unknownKey": "molda.enums.unknown",
+  "cases": [
+    {
+      "name": "a known string value has its own key",
+      "fixture": "EdgeCases",
+      "type": "OrderStatus",
+      "value": "shipped",
+      "labelKey": "order.enums.OrderStatus.shipped",
+      "optionId": "shipped",
+      "resolvedLabelKey": "order.enums.OrderStatus.shipped"
+    },
+    {
+      "name": "a value this build does not know has the neutral key, its fallback its own",
+      "fixture": "EdgeCases",
+      "type": "OrderStatus",
+      "value": "returned",
+      "labelKey": "molda.enums.unknown",
+      "optionId": "returned",
+      "resolvedLabelKey": "order.enums.OrderStatus.draft"
+    },
+    {
+      "name": "an integer value is keyed by its case name, its option id is its digits",
+      "fixture": "EdgeCases",
+      "type": "Priority",
+      "value": 2,
+      "labelKey": "order.enums.Priority.value2",
+      "optionId": "2",
+      "resolvedLabelKey": "order.enums.Priority.value2"
+    },
+    {
+      "name": "an unknown integer has the neutral key",
+      "fixture": "EdgeCases",
+      "type": "Priority",
+      "value": 9,
+      "labelKey": "molda.enums.unknown",
+      "optionId": "9",
+      "resolvedLabelKey": "order.enums.Priority.value1"
+    },
+    {
+      "name": "a parameter enum belongs to its operation's tag",
+      "fixture": "EdgeCases",
+      "type": "ListOrdersStatus",
+      "value": "closed",
+      "labelKey": "order.enums.ListOrdersStatus.closed",
+      "optionId": "closed"
+    },
+    {
+      "name": "an error-code enum is keyed by its case name, never the code's dots",
+      "fixture": "EdgeCases",
+      "type": "CreateOrderErrorCode",
+      "value": "order.limit_reached",
+      "labelKey": "order.enums.CreateOrderErrorCode.orderLimitReached"
+    },
+    {
+      "name": "a value whose case moved aside keeps the moved name",
+      "fixture": "Parity",
+      "type": "InvoiceStatus",
+      "value": "unknown",
+      "labelKey": "invoice.enums.InvoiceStatus.unknownValue",
+      "optionId": "unknown"
+    },
+    {
+      "name": "a negative integer",
+      "fixture": "Parity",
+      "type": "Priority",
+      "value": -1,
+      "labelKey": "event.enums.Priority.valueMinus1",
+      "optionId": "-1"
+    }
+  ]
+}

@@ -1,0 +1,909 @@
+{
+  "about": [
+    "LoggingMiddleware and LogRedaction (ARCHITECTURE.md, 'Behaviour both runtimes share', 'Logging'), read by LoggingTests.swift and LoggingTest.kt.",
+    "keys: LogRedaction.isSensitive(key, side, extra) answers request (side request) and response (side response). texts: LogRedaction.redact(text:) / redactText(text) answers redacted.",
+    "cases: a request (method, path, pathTemplate?, headers, body: a JSON value sent as application/json, or bodyText with bodyContentType) goes through a LoggingMiddleware made with options (includeHeaders, includeBodies, redactedKeys) to a scripted answer (status, headers, body JSON with contentType, or bodyText) or failure ('network', 'cancelled'), which takes durationMilliseconds on the middleware's clock.",
+    "record is the HTTPLogRecord / HttpLogRecord it logs: status null without an answer; requestBodyJson / responseBodyJson compare the body as JSON, requestBodyText / responseBodyText as text, null when absent; headers compare as maps of lowercase names."
+  ],
+  "keys": [
+    {
+      "key": "Authorization",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "Proxy-Authorization",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "Cookie",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "Set-Cookie",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "X-API-Key",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "api_key",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "access_token",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "refreshToken",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "client_secret",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "password",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "new_password",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "currentPassword",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "passcode",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "otp",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "pin",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "cvv",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "code_verifier",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "credentials",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "email",
+      "request": false,
+      "response": false
+    },
+    {
+      "key": "contact_email",
+      "request": false,
+      "response": false
+    },
+    {
+      "key": "phone_number",
+      "request": false,
+      "response": false
+    },
+    {
+      "key": "code",
+      "request": true,
+      "response": false
+    },
+    {
+      "key": "state",
+      "request": true,
+      "response": false
+    },
+    {
+      "key": "id_token",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "assertion",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "client_assertion",
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "client_id",
+      "request": false,
+      "response": false
+    },
+    {
+      "key": "redirect_uri",
+      "request": false,
+      "response": false
+    },
+    {
+      "key": "status",
+      "request": false,
+      "response": false
+    },
+    {
+      "key": "message",
+      "request": false,
+      "response": false
+    },
+    {
+      "key": "name",
+      "request": false,
+      "response": false
+    },
+    {
+      "key": "pinned",
+      "request": false,
+      "response": false
+    },
+    {
+      "key": "accept-language",
+      "request": false,
+      "response": false
+    },
+    {
+      "key": "x-request-id",
+      "request": false,
+      "response": false
+    },
+    {
+      "key": "webhookKey",
+      "extra": [
+        "webhook_key"
+      ],
+      "request": true,
+      "response": true
+    },
+    {
+      "key": "webhook",
+      "extra": [
+        "webhook_key"
+      ],
+      "request": false,
+      "response": false
+    }
+  ],
+  "texts": [
+    {
+      "text": "ana@example.com",
+      "redacted": "ana@example.com"
+    },
+    {
+      "text": "ana.souza+tag@sub.example.com.br",
+      "redacted": "ana.souza+tag@sub.example.com.br"
+    },
+    {
+      "text": "a@b.c",
+      "redacted": "a@b.c"
+    },
+    {
+      "text": "ana@localhost",
+      "redacted": "ana@localhost"
+    },
+    {
+      "text": "ana souza@example.com",
+      "redacted": "ana souza@example.com"
+    },
+    {
+      "text": "@example.com",
+      "redacted": "@example.com"
+    },
+    {
+      "text": "ana@",
+      "redacted": "ana@"
+    },
+    {
+      "text": "ana@@example.com",
+      "redacted": "ana@@example.com"
+    },
+    {
+      "text": "ana@.com",
+      "redacted": "ana@.com"
+    },
+    {
+      "text": "ana@example.",
+      "redacted": "ana@example."
+    },
+    {
+      "text": "iam.session_not_found",
+      "redacted": "iam.session_not_found"
+    },
+    {
+      "text": "write to ana@example.com today",
+      "redacted": "write to ana@example.com today"
+    },
+    {
+      "text": "Ana <ana@example.com>, Bob (bob@example.org).",
+      "redacted": "Ana <ana@example.com>, Bob (bob@example.org)."
+    },
+    {
+      "text": "ana%40example.com joined",
+      "redacted": "ana%40example.com joined"
+    },
+    {
+      "text": "mailto:ana@example.com",
+      "redacted": "mailto:ana@example.com"
+    },
+    {
+      "text": "https://console.example.com/callback?code=G7evv2oG&state=xyz",
+      "redacted": "https://console.example.com/callback?code=[REDACTED]&state=[REDACTED]"
+    },
+    {
+      "text": "https://bucket.s3.amazonaws.com/a.pdf?X-Amz-Signature=abc&X-Amz-Expires=300#page=2",
+      "redacted": "https://bucket.s3.amazonaws.com/a.pdf?X-Amz-Signature=[REDACTED]&X-Amz-Expires=[REDACTED]#page=2"
+    },
+    {
+      "text": "<https://api.example.com/orders?cursor=abc&flag>; rel=\"next\"",
+      "redacted": "<https://api.example.com/orders?cursor=[REDACTED]&flag>; rel=\"next\""
+    },
+    {
+      "text": "/reset?token=abc&email=ana%40example.com",
+      "redacted": "/reset?token=[REDACTED]&email=[REDACTED]"
+    },
+    {
+      "text": "Why? Because=yes",
+      "redacted": "Why? Because=yes"
+    },
+    {
+      "text": "max-age=3600, public",
+      "redacted": "max-age=3600, public"
+    },
+    {
+      "text": "multipart/form-data; boundary=x",
+      "redacted": "multipart/form-data; boundary=x"
+    },
+    {
+      "text": "/api/v1/users/ana@example.com/sessions",
+      "redacted": "/api/v1/users/ana@example.com/sessions"
+    },
+    {
+      "text": "/api/v1/users/ana%40example.com/sessions/42",
+      "redacted": "/api/v1/users/ana%40example.com/sessions/42"
+    }
+  ],
+  "cases": [
+    {
+      "name": "by default: method, the path template, status, duration and request id; no header, body or query",
+      "options": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/customer/sessions/7f0c",
+        "pathTemplate": "/api/v1/customer/sessions/{session_id}",
+        "query": [
+          {
+            "name": "email",
+            "value": "ana@example.com"
+          }
+        ],
+        "headers": {
+          "authorization": "Bearer abc",
+          "x-request-id": "req-1"
+        }
+      },
+      "answer": {
+        "status": 200,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "id": "7f0c",
+          "email": "ana@example.com"
+        }
+      },
+      "durationMilliseconds": 12,
+      "record": {
+        "method": "GET",
+        "path": "/api/v1/customer/sessions/{session_id}",
+        "status": 200,
+        "outcome": "response",
+        "durationMilliseconds": 12,
+        "requestId": "req-1",
+        "requestHeaders": {},
+        "responseHeaders": {},
+        "requestBodyText": null,
+        "responseBodyText": null,
+        "line": "GET /api/v1/customer/sessions/{session_id} 200 12 ms request-id=req-1"
+      }
+    },
+    {
+      "name": "with headers: authorization, cookie and set-cookie masked, the others kept, names in lowercase",
+      "options": {
+        "includeHeaders": true
+      },
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/customer/sessions/7f0c",
+        "pathTemplate": "/api/v1/customer/sessions/{session_id}",
+        "headers": {
+          "Authorization": "Bearer abc",
+          "Cookie": "sid=1",
+          "Accept-Language": "pt-BR",
+          "X-Request-Id": "req-2"
+        }
+      },
+      "answer": {
+        "status": 204,
+        "headers": {
+          "Set-Cookie": "sid=2",
+          "X-Request-Id": "req-2",
+          "Content-Length": "0"
+        }
+      },
+      "durationMilliseconds": 3,
+      "record": {
+        "method": "DELETE",
+        "path": "/api/v1/customer/sessions/{session_id}",
+        "status": 204,
+        "outcome": "response",
+        "durationMilliseconds": 3,
+        "requestId": "req-2",
+        "requestHeaders": {
+          "authorization": "[REDACTED]",
+          "cookie": "[REDACTED]",
+          "accept-language": "pt-BR",
+          "x-request-id": "req-2"
+        },
+        "responseHeaders": {
+          "set-cookie": "[REDACTED]",
+          "x-request-id": "req-2",
+          "content-length": "0"
+        },
+        "requestBodyText": null,
+        "responseBodyText": null,
+        "line": "DELETE /api/v1/customer/sessions/{session_id} 204 3 ms request-id=req-2"
+      }
+    },
+    {
+      "name": "with bodies: a JSON body masked by key at any depth; an email-like value kept",
+      "options": {
+        "includeBodies": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/customer/profile:change-password",
+        "body": {
+          "current_password": "old-secret",
+          "new_password": "new-secret",
+          "profile": {
+            "contact": "ana@example.com",
+            "name": "Ana"
+          },
+          "tags": [
+            "x",
+            "bob@example.org"
+          ]
+        }
+      },
+      "answer": {
+        "status": 422,
+        "headers": {
+          "content-type": "application/json; charset=utf-8"
+        },
+        "body": {
+          "status_code": 422,
+          "code": "validation.invalid_payload",
+          "message": "Invalid",
+          "field_errors": [
+            {
+              "path": "new_password",
+              "code": "too_small"
+            }
+          ],
+          "access_token": "t"
+        }
+      },
+      "durationMilliseconds": 40,
+      "record": {
+        "method": "POST",
+        "path": "/api/v1/customer/profile:change-password",
+        "status": 422,
+        "outcome": "response",
+        "durationMilliseconds": 40,
+        "requestId": null,
+        "requestHeaders": {},
+        "responseHeaders": {},
+        "requestBodyJson": {
+          "current_password": "[REDACTED]",
+          "new_password": "[REDACTED]",
+          "profile": {
+            "contact": "ana@example.com",
+            "name": "Ana"
+          },
+          "tags": [
+            "x",
+            "bob@example.org"
+          ]
+        },
+        "responseBodyJson": {
+          "status_code": 422,
+          "code": "validation.invalid_payload",
+          "message": "Invalid",
+          "field_errors": [
+            {
+              "path": "new_password",
+              "code": "too_small"
+            }
+          ],
+          "access_token": "[REDACTED]"
+        },
+        "line": "POST /api/v1/customer/profile:change-password 422 40 ms"
+      }
+    },
+    {
+      "name": "with bodies: a body that is not JSON is its size",
+      "options": {
+        "includeBodies": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/uploads",
+        "bodyText": "caption=receipt&email=ana%40example.com",
+        "bodyContentType": "application/x-www-form-urlencoded"
+      },
+      "answer": {
+        "status": 201,
+        "headers": {
+          "content-type": "text/plain"
+        },
+        "bodyText": "ok"
+      },
+      "durationMilliseconds": 8,
+      "record": {
+        "method": "POST",
+        "path": "/api/v1/uploads",
+        "status": 201,
+        "outcome": "response",
+        "durationMilliseconds": 8,
+        "requestId": null,
+        "requestHeaders": {},
+        "responseHeaders": {},
+        "requestBodyText": "[39 bytes]",
+        "responseBodyText": "[2 bytes]",
+        "line": "POST /api/v1/uploads 201 8 ms"
+      }
+    },
+    {
+      "name": "with bodies: JSON that does not read is its size, an empty body is absent",
+      "options": {
+        "includeBodies": true
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/items/1",
+        "pathTemplate": "/api/v1/items/{id}",
+        "bodyText": "",
+        "bodyContentType": "application/json"
+      },
+      "answer": {
+        "status": 500,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "bodyText": "{not json"
+      },
+      "durationMilliseconds": 1,
+      "record": {
+        "method": "PUT",
+        "path": "/api/v1/items/{id}",
+        "status": 500,
+        "outcome": "response",
+        "durationMilliseconds": 1,
+        "requestId": null,
+        "requestHeaders": {},
+        "responseHeaders": {},
+        "requestBodyText": null,
+        "responseBodyText": "[9 bytes]",
+        "line": "PUT /api/v1/items/{id} 500 1 ms"
+      }
+    },
+    {
+      "name": "without a template: an email-like path segment kept; the answer's request id",
+      "options": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/users/ana@example.com/sessions"
+      },
+      "answer": {
+        "status": 200,
+        "headers": {
+          "x-request-id": "srv-9"
+        }
+      },
+      "durationMilliseconds": 5,
+      "record": {
+        "method": "GET",
+        "path": "/api/v1/users/ana@example.com/sessions",
+        "status": 200,
+        "outcome": "response",
+        "durationMilliseconds": 5,
+        "requestId": "srv-9",
+        "requestHeaders": {},
+        "responseHeaders": {},
+        "requestBodyText": null,
+        "responseBodyText": null,
+        "line": "GET /api/v1/users/ana@example.com/sessions 200 5 ms request-id=srv-9"
+      }
+    },
+    {
+      "name": "without a template: a percent-encoded email segment is kept too, and so is another id",
+      "options": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/users/ana%40example.com/sessions/42"
+      },
+      "answer": {
+        "status": 200,
+        "headers": {}
+      },
+      "durationMilliseconds": 4,
+      "record": {
+        "method": "GET",
+        "path": "/api/v1/users/ana%40example.com/sessions/42",
+        "status": 200,
+        "outcome": "response",
+        "durationMilliseconds": 4,
+        "requestId": null,
+        "requestHeaders": {},
+        "responseHeaders": {},
+        "requestBodyText": null,
+        "responseBodyText": null,
+        "line": "GET /api/v1/users/ana%40example.com/sessions/42 200 4 ms"
+      }
+    },
+    {
+      "name": "a network failure has no status",
+      "options": {
+        "includeHeaders": true,
+        "includeBodies": true
+      },
+      "request": {
+        "method": "GET",
+        "path": "/pets/42",
+        "pathTemplate": "/pets/{petId}",
+        "headers": {
+          "x-request-id": "req-3"
+        }
+      },
+      "failure": "network",
+      "durationMilliseconds": 30,
+      "record": {
+        "method": "GET",
+        "path": "/pets/{petId}",
+        "status": null,
+        "outcome": "networkFailure",
+        "durationMilliseconds": 30,
+        "requestId": "req-3",
+        "requestHeaders": {
+          "x-request-id": "req-3"
+        },
+        "responseHeaders": {},
+        "requestBodyText": null,
+        "responseBodyText": null,
+        "line": "GET /pets/{petId} network-failure 30 ms request-id=req-3"
+      }
+    },
+    {
+      "name": "a cancellation",
+      "options": {},
+      "request": {
+        "method": "GET",
+        "path": "/pets/42",
+        "pathTemplate": "/pets/{petId}"
+      },
+      "failure": "cancelled",
+      "durationMilliseconds": 7,
+      "record": {
+        "method": "GET",
+        "path": "/pets/{petId}",
+        "status": null,
+        "outcome": "cancelled",
+        "durationMilliseconds": 7,
+        "requestId": null,
+        "requestHeaders": {},
+        "responseHeaders": {},
+        "requestBodyText": null,
+        "responseBodyText": null,
+        "line": "GET /pets/{petId} cancelled 7 ms"
+      }
+    },
+    {
+      "name": "the app's own keys are masked too; an email-like header value is kept",
+      "options": {
+        "includeHeaders": true,
+        "includeBodies": true,
+        "redactedKeys": [
+          "webhook_key",
+          "X-Tenant"
+        ]
+      },
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/customer/profile",
+        "headers": {
+          "x-tenant": "acme",
+          "x-forwarded-user": "ana@example.com"
+        },
+        "body": {
+          "webhookKey": "whk_123",
+          "name": "Ana"
+        }
+      },
+      "answer": {
+        "status": 200,
+        "headers": {}
+      },
+      "durationMilliseconds": 2,
+      "record": {
+        "method": "PATCH",
+        "path": "/api/v1/customer/profile",
+        "status": 200,
+        "outcome": "response",
+        "durationMilliseconds": 2,
+        "requestId": null,
+        "requestHeaders": {
+          "x-tenant": "[REDACTED]",
+          "x-forwarded-user": "ana@example.com",
+          "content-type": "application/json"
+        },
+        "responseHeaders": {},
+        "requestBodyJson": {
+          "webhookKey": "[REDACTED]",
+          "name": "Ana"
+        },
+        "responseBodyText": null,
+        "line": "PATCH /api/v1/customer/profile 200 2 ms"
+      }
+    },
+    {
+      "name": "with bodies: the OAuth token request's code, state, verifier and assertion masked; the error's catalogue code kept",
+      "options": {
+        "includeBodies": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/auth/token",
+        "body": {
+          "client_id": "console",
+          "code": "G7evv2oG8OmUU-QSpSSqk_4SIsfRP3pYdnjeJes9FcU",
+          "code_verifier": "Qs4QEDhJ6R_WUf9",
+          "state": "af0ifjsldkj",
+          "client_assertion": "eyJhbGciOi",
+          "client_secret": "s",
+          "redirect_uri": "https://console.example.com/callback"
+        }
+      },
+      "answer": {
+        "status": 400,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "status_code": 400,
+          "code": "oauth.invalid_grant",
+          "message": "Invalid grant",
+          "state": "expired",
+          "id_token": "eyJ"
+        }
+      },
+      "durationMilliseconds": 6,
+      "record": {
+        "method": "POST",
+        "path": "/api/v1/auth/token",
+        "status": 400,
+        "outcome": "response",
+        "durationMilliseconds": 6,
+        "requestId": null,
+        "requestHeaders": {},
+        "responseHeaders": {},
+        "requestBodyJson": {
+          "client_id": "console",
+          "code": "[REDACTED]",
+          "code_verifier": "[REDACTED]",
+          "state": "[REDACTED]",
+          "client_assertion": "[REDACTED]",
+          "client_secret": "[REDACTED]",
+          "redirect_uri": "https://console.example.com/callback"
+        },
+        "responseBodyJson": {
+          "status_code": 400,
+          "code": "oauth.invalid_grant",
+          "message": "Invalid grant",
+          "state": "expired",
+          "id_token": "[REDACTED]"
+        },
+        "line": "POST /api/v1/auth/token 400 6 ms"
+      }
+    },
+    {
+      "name": "with bodies: the OAuth token request as a form is its size, never decoded",
+      "options": {
+        "includeBodies": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/oauth/token",
+        "bodyText": "grant_type=authorization_code&code=G7evv2oG",
+        "bodyContentType": "application/x-www-form-urlencoded"
+      },
+      "answer": {
+        "status": 200,
+        "headers": {}
+      },
+      "durationMilliseconds": 3,
+      "record": {
+        "method": "POST",
+        "path": "/oauth/token",
+        "status": 200,
+        "outcome": "response",
+        "durationMilliseconds": 3,
+        "requestId": null,
+        "requestHeaders": {},
+        "responseHeaders": {},
+        "requestBodyText": "[43 bytes]",
+        "responseBodyText": null,
+        "line": "POST /oauth/token 200 3 ms"
+      }
+    },
+    {
+      "name": "with bodies: an email inside a longer text kept, a presigned URL's query masked where it stands",
+      "options": {
+        "includeBodies": true
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/support/tickets",
+        "pathTemplate": "/api/v1/support/tickets",
+        "body": {
+          "subject": "Refund",
+          "note": "Please write to ana@example.com today",
+          "tags": [
+            "vip",
+            "cc bob@example.org"
+          ]
+        }
+      },
+      "answer": {
+        "status": 201,
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "ticket_id": "t-1",
+          "code": "support.ticket_created",
+          "upload_url": "https://bucket.s3.amazonaws.com/t-1?X-Amz-Credential=AKIA&X-Amz-Signature=abc",
+          "message": "We wrote to ana@example.com"
+        }
+      },
+      "durationMilliseconds": 9,
+      "record": {
+        "method": "POST",
+        "path": "/api/v1/support/tickets",
+        "status": 201,
+        "outcome": "response",
+        "durationMilliseconds": 9,
+        "requestId": null,
+        "requestHeaders": {},
+        "responseHeaders": {},
+        "requestBodyJson": {
+          "subject": "Refund",
+          "note": "Please write to ana@example.com today",
+          "tags": [
+            "vip",
+            "cc bob@example.org"
+          ]
+        },
+        "responseBodyJson": {
+          "ticket_id": "t-1",
+          "code": "support.ticket_created",
+          "upload_url": "https://bucket.s3.amazonaws.com/t-1?X-Amz-Credential=[REDACTED]&X-Amz-Signature=[REDACTED]",
+          "message": "We wrote to ana@example.com"
+        },
+        "line": "POST /api/v1/support/tickets 201 9 ms"
+      }
+    },
+    {
+      "name": "with headers: a Location carrying the code and state has its query values masked; a request code header too",
+      "options": {
+        "includeHeaders": true
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/auth/authorize",
+        "pathTemplate": "/api/v1/auth/authorize",
+        "headers": {
+          "Referer": "https://console.example.com/sign-in?login_hint=ana%40example.com",
+          "X-Forwarded-User": "Ana <ana@example.com>",
+          "Code": "abc"
+        }
+      },
+      "answer": {
+        "status": 302,
+        "headers": {
+          "Location": "https://console.example.com/callback?code=G7evv2oG&state=af0ifjsldkj",
+          "Link": "<https://api.example.com/items?cursor=abc>; rel=\"next\"",
+          "Cache-Control": "no-store, max-age=0",
+          "Code": "kept"
+        }
+      },
+      "durationMilliseconds": 4,
+      "record": {
+        "method": "GET",
+        "path": "/api/v1/auth/authorize",
+        "status": 302,
+        "outcome": "response",
+        "durationMilliseconds": 4,
+        "requestId": null,
+        "requestHeaders": {
+          "referer": "https://console.example.com/sign-in?login_hint=[REDACTED]",
+          "x-forwarded-user": "Ana <ana@example.com>",
+          "code": "[REDACTED]"
+        },
+        "responseHeaders": {
+          "location": "https://console.example.com/callback?code=[REDACTED]&state=[REDACTED]",
+          "link": "<https://api.example.com/items?cursor=[REDACTED]>; rel=\"next\"",
+          "cache-control": "no-store, max-age=0",
+          "code": "kept"
+        },
+        "requestBodyText": null,
+        "responseBodyText": null,
+        "line": "GET /api/v1/auth/authorize 302 4 ms"
+      }
+    },
+    {
+      "name": "without a template: a query string in the path has its values masked",
+      "options": {},
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/files/download?token=abc&X-Amz-Signature=def&inline"
+      },
+      "answer": {
+        "status": 200,
+        "headers": {}
+      },
+      "durationMilliseconds": 2,
+      "record": {
+        "method": "GET",
+        "path": "/api/v1/files/download?token=[REDACTED]&X-Amz-Signature=[REDACTED]&inline",
+        "status": 200,
+        "outcome": "response",
+        "durationMilliseconds": 2,
+        "requestId": null,
+        "requestHeaders": {},
+        "responseHeaders": {},
+        "requestBodyText": null,
+        "responseBodyText": null,
+        "line": "GET /api/v1/files/download?token=[REDACTED]&X-Amz-Signature=[REDACTED]&inline 200 2 ms"
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# The aliases native-i18n's build file reads (native-ui's catalog gives them in its own build), at native-ui's
+# versions, plus the Kotlin serialization plugin at molda-runtime's Kotlin.
+[versions]
+agp = "8.9.3"
+kotlin = "2.1.21"
+compileSdk = "35"
+minSdk = "26"
+targetSdk = "35"
+buildTools = "35.0.1"
+composeBom = "2025.06.01"
+junit = "4.13.2"
+androidxTestJunit = "1.2.1"
+androidxTestRunner = "1.6.2"
+
+[libraries]
+compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+compose-runtime = { group = "androidx.compose.runtime", name = "runtime" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-test-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidxTestJunit" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidxTestRunner" }
+
+[plugins]
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

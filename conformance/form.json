@@ -1,0 +1,233 @@
+{
+  "contentType": {
+    "form": "application/x-www-form-urlencoded",
+    "multipart": "multipart/form-data; boundary=molda-conformance"
+  },
+  "form": [
+    {
+      "name": "a text is percent-encoded, a space as %20",
+      "fields": [
+        {
+          "name": "user_name",
+          "value": "ana maria"
+        }
+      ],
+      "body": "user_name=ana%20maria"
+    },
+    {
+      "name": "a list repeats its name",
+      "fields": [
+        {
+          "name": "scopes",
+          "value": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "body": "scopes=a&scopes=b"
+    },
+    {
+      "name": "null and absent add nothing",
+      "fields": [
+        {
+          "name": "note",
+          "value": null
+        },
+        {
+          "name": "nickname",
+          "absent": true
+        },
+        {
+          "name": "name",
+          "value": "Rex"
+        }
+      ],
+      "body": "name=Rex"
+    },
+    {
+      "name": "numbers in plain digits and booleans as true or false",
+      "fields": [
+        {
+          "name": "count",
+          "value": 3,
+          "type": "integer"
+        },
+        {
+          "name": "ratio",
+          "value": 2.5,
+          "type": "number"
+        },
+        {
+          "name": "whole",
+          "value": 1.0,
+          "type": "number"
+        },
+        {
+          "name": "remember",
+          "value": true,
+          "type": "boolean"
+        }
+      ],
+      "body": "count=3&ratio=2.5&whole=1&remember=true"
+    },
+    {
+      "name": "reserved characters and UTF-8 are percent-encoded, unreserved ones are not",
+      "fields": [
+        {
+          "name": "q",
+          "value": "a&b=c+d/é~-._"
+        }
+      ],
+      "body": "q=a%26b%3Dc%2Bd%2F%C3%A9~-._"
+    },
+    {
+      "name": "a date-time is UTC with milliseconds",
+      "fields": [
+        {
+          "name": "at",
+          "value": "2026-01-01T07:00:00-03:00",
+          "type": "date-time"
+        }
+      ],
+      "body": "at=2026-01-01T10%3A00%3A00.000Z"
+    },
+    {
+      "name": "an empty form is empty",
+      "fields": [],
+      "body": ""
+    },
+    {
+      "name": "a decimal is written in its shortest plain digits",
+      "fields": [
+        {
+          "name": "total",
+          "value": "12.30",
+          "type": "decimal"
+        }
+      ],
+      "body": "total=12.3"
+    },
+    {
+      "name": "bytes are base64 text, percent-encoded",
+      "fields": [
+        {
+          "name": "scan",
+          "value": "fbff",
+          "type": "bytes"
+        },
+        {
+          "name": "thumbnails",
+          "value": [
+            "00ff10",
+            "ff"
+          ],
+          "type": "bytes"
+        }
+      ],
+      "body": "scan=%2B%2F8%3D&thumbnails=AP8Q&thumbnails=%2Fw%3D%3D"
+    }
+  ],
+  "multipart": [
+    {
+      "name": "one text part",
+      "boundary": "molda-conformance",
+      "parts": [
+        {
+          "name": "caption",
+          "value": "receipt"
+        }
+      ],
+      "body": "--molda-conformance\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\nreceipt\r\n--molda-conformance--\r\n"
+    },
+    {
+      "name": "a list is one part per element under one name",
+      "boundary": "molda-conformance",
+      "parts": [
+        {
+          "name": "tags",
+          "value": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "body": "--molda-conformance\r\nContent-Disposition: form-data; name=\"tags\"\r\n\r\na\r\n--molda-conformance\r\nContent-Disposition: form-data; name=\"tags\"\r\n\r\nb\r\n--molda-conformance--\r\n"
+    },
+    {
+      "name": "null and absent add no part",
+      "boundary": "molda-conformance",
+      "parts": [
+        {
+          "name": "note",
+          "value": null
+        },
+        {
+          "name": "nickname",
+          "absent": true
+        },
+        {
+          "name": "caption",
+          "value": "x"
+        }
+      ],
+      "body": "--molda-conformance\r\nContent-Disposition: form-data; name=\"caption\"\r\n\r\nx\r\n--molda-conformance--\r\n"
+    },
+    {
+      "name": "a quote, CR and LF in a name are percent-encoded; the value is sent as it is",
+      "boundary": "molda-conformance",
+      "parts": [
+        {
+          "name": "a\"b\r\nc",
+          "value": "line 1\r\nline 2 é"
+        }
+      ],
+      "body": "--molda-conformance\r\nContent-Disposition: form-data; name=\"a%22b%0D%0Ac\"\r\n\r\nline 1\r\nline 2 é\r\n--molda-conformance--\r\n"
+    },
+    {
+      "name": "numbers, booleans and date-times are written as a URL writes them",
+      "boundary": "molda-conformance",
+      "parts": [
+        {
+          "name": "count",
+          "value": 3,
+          "type": "integer"
+        },
+        {
+          "name": "whole",
+          "value": 1.0,
+          "type": "number"
+        },
+        {
+          "name": "remember",
+          "value": false,
+          "type": "boolean"
+        },
+        {
+          "name": "at",
+          "value": "2026-01-01T10:00:00Z",
+          "type": "date-time"
+        }
+      ],
+      "body": "--molda-conformance\r\nContent-Disposition: form-data; name=\"count\"\r\n\r\n3\r\n--molda-conformance\r\nContent-Disposition: form-data; name=\"whole\"\r\n\r\n1\r\n--molda-conformance\r\nContent-Disposition: form-data; name=\"remember\"\r\n\r\nfalse\r\n--molda-conformance\r\nContent-Disposition: form-data; name=\"at\"\r\n\r\n2026-01-01T10:00:00.000Z\r\n--molda-conformance--\r\n"
+    },
+    {
+      "name": "no part is only the closing boundary",
+      "boundary": "molda-conformance",
+      "parts": [],
+      "body": "--molda-conformance--\r\n"
+    },
+    {
+      "name": "a decimal part is its shortest plain digits",
+      "boundary": "molda-conformance",
+      "parts": [
+        {
+          "name": "total",
+          "value": "12.30",
+          "type": "decimal"
+        }
+      ],
+      "body": "--molda-conformance\r\nContent-Disposition: form-data; name=\"total\"\r\n\r\n12.3\r\n--molda-conformance--\r\n"
+    }
+  ]
+}

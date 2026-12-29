@@ -1,0 +1,339 @@
+# Covers what cats.yaml, petstore.yaml and turystack-console.json do not:
+# every rule of the neutral model in one OpenAPI 3.1 document.
+openapi: 3.1.0
+info:
+  title: Edge cases
+  version: 2.0.0
+servers:
+  - url: https://api.example.com/v2
+  - url: https://{region}.example.com/v2
+    variables:
+      region:
+        default: eu
+tags:
+  - name: Order
+    description: Placing and changing orders
+  - name: Upload
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [Order]
+      x-pagination:
+        mode: cursor
+        items: data
+        cursor: next_cursor
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, closed]
+            default: open
+        - name: next_cursor
+          in: query
+          schema:
+            type: [string, 'null']
+        - name: session
+          in: cookie
+          schema:
+            type: string
+      responses:
+        '200':
+          description: One page of orders
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, next_cursor]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Order'
+                  next_cursor:
+                    type: [string, 'null']
+    post:
+      operationId: createOrder
+      tags: [Order]
+      x-impact: write
+      x-can: guarded
+      x-error-codes: [order.limit_reached]
+      parameters:
+        # A write the server applies once per key: the client may send it again.
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderConflict'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Exception'
+                  - properties:
+                      code:
+                        enum: [order.invalid_total, order.currency_unsupported]
+  /orders/{order_id}:
+    parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      operationId: updateOrder
+      tags: [Order]
+      deprecated: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note:
+                  type: [string, 'null']
+                  maxLength: 500
+                total:
+                  type: [string, 'null']
+                  format: decimal
+                priority:
+                  anyOf:
+                    - $ref: '#/components/schemas/Priority'
+                    - type: 'null'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        default:
+          description: Any error
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Exception'
+  /orders/{order_id}/cancel:
+    post:
+      tags: [Order]
+      parameters:
+        - name: order_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Request-Id
+          in: header
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Cancelled
+  /uploads:
+    post:
+      operationId: uploadAttachment
+      tags: [Upload]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                caption:
+                  type: string
+      responses:
+        '201':
+          description: Stored
+          content:
+            application/json:
+              schema:
+                $ref: './edge-cases-shared.yaml#/Attachment'
+  /uploads/{attachment_id}/content:
+    get:
+      operationId: downloadAttachment
+      tags: [Upload]
+      parameters:
+        - name: attachment_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The stored file, as it was sent
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+  /health:
+    get:
+      operationId: health
+      responses:
+        '200':
+          description: Alive
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  schemas:
+    Exception:
+      type: object
+      required: [code, message, status_code]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        status_code:
+          type: integer
+          format: int32
+    OrderConflict:
+      allOf:
+        - $ref: '#/components/schemas/Exception'
+        - type: object
+          properties:
+            code:
+              const: order.already_paid
+    Priority:
+      type: integer
+      enum: [1, 2, 3]
+      x-fallback: 1
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          type: number
+          format: decimal
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+    Audited:
+      type: object
+      required: [created_at]
+      properties:
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+    Order:
+      allOf:
+        - $ref: '#/components/schemas/Audited'
+        - type: object
+          required: [order_id, kind, status, total, lines, sequence]
+          properties:
+            order_id:
+              type: string
+              format: uuid
+              readOnly: true
+            kind:
+              const: order
+            status:
+              type: string
+              enum: [draft, placed, shipped]
+              x-fallback: draft
+            sequence:
+              type: integer
+              format: int64
+              exclusiveMinimum: 0
+            total:
+              $ref: '#/components/schemas/Money'
+            delivery_date:
+              type: [string, 'null']
+              format: date
+            lines:
+              type: array
+              minItems: 1
+              items:
+                type: object
+                required: [sku, quantity]
+                properties:
+                  sku:
+                    type: string
+                  quantity:
+                    type: integer
+                    format: int32
+                    minimum: 1
+            metadata:
+              type: object
+              additionalProperties:
+                type: string
+            legacy_reference:
+              type: string
+              deprecated: true
+            payment:
+              $ref: '#/components/schemas/Payment'
+            attachment:
+              $ref: './edge-cases-shared.yaml#/Attachment'
+    OrderInput:
+      type: object
+      required: [total, lines]
+      properties:
+        total:
+          $ref: '#/components/schemas/Money'
+        lines:
+          type: array
+          items:
+            type: object
+            properties:
+              sku:
+                type: string
+        card_token:
+          type: string
+          writeOnly: true
+    Payment:
+      oneOf:
+        - $ref: '#/components/schemas/CardPayment'
+        - $ref: '#/components/schemas/PixPayment'
+      discriminator:
+        propertyName: method
+    CardPayment:
+      type: object
+      required: [method, last_digits]
+      properties:
+        method:
+          const: CardPayment
+        last_digits:
+          type: string
+          pattern: '^[0-9]{4}$'
+    PixPayment:
+      type: object
+      required: [method, key]
+      properties:
+        method:
+          const: PixPayment
+        key:
+          type: string

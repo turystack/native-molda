@@ -1,0 +1,14 @@
+# External file edge-cases.yaml references with `$ref: './edge-cases-shared.yaml#/Attachment'`.
+Attachment:
+  type: object
+  required: [attachment_id, size_bytes]
+  properties:
+    attachment_id:
+      type: string
+      format: uuid
+    size_bytes:
+      type: integer
+      format: int64
+    content:
+      type: string
+      contentEncoding: base64

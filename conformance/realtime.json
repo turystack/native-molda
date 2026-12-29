@@ -1,0 +1,69 @@
+{
+  "subprotocols": [
+    {
+      "name": "a token and the HTTP host, base64url without padding",
+      "headers": { "Authorization": "eyJhbGciOi.payload~?>", "host": "example1234567890000.appsync-api.us-east-1.amazonaws.com" },
+      "protocols": ["aws-appsync-event-ws", "header-eyJBdXRob3JpemF0aW9uIjoiZXlKaGJHY2lPaS5wYXlsb2Fkfj8-IiwiaG9zdCI6ImV4YW1wbGUxMjM0NTY3ODkwMDAwLmFwcHN5bmMtYXBpLnVzLWVhc3QtMS5hbWF6b25hd3MuY29tIn0"]
+    },
+    {
+      "name": "an API key",
+      "headers": { "x-api-key": "da2-12345678901234567890123456", "host": "api.example.com" },
+      "protocols": ["aws-appsync-event-ws", "header-eyJob3N0IjoiYXBpLmV4YW1wbGUuY29tIiwieC1hcGkta2V5IjoiZGEyLTEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2In0"]
+    }
+  ],
+  "frames": [
+    { "name": "connection_init", "kind": "connection_init", "frame": { "type": "connection_init" } },
+    {
+      "name": "subscribe carries the channel and its own authorization",
+      "kind": "subscribe",
+      "id": "ee849ef0-cf23-4cb8-9fcb-152ae4fd1e69",
+      "channel": "/chat/conversation/42",
+      "authorization": { "Authorization": "token-1", "host": "api.example.com" },
+      "frame": {
+        "type": "subscribe",
+        "id": "ee849ef0-cf23-4cb8-9fcb-152ae4fd1e69",
+        "channel": "/chat/conversation/42",
+        "authorization": { "Authorization": "token-1", "host": "api.example.com" }
+      }
+    },
+    {
+      "name": "unsubscribe names the subscription",
+      "kind": "unsubscribe",
+      "id": "ee849ef0-cf23-4cb8-9fcb-152ae4fd1e69",
+      "frame": { "type": "unsubscribe", "id": "ee849ef0-cf23-4cb8-9fcb-152ae4fd1e69" }
+    }
+  ],
+  "events": [
+    {
+      "name": "each entry of event is a JSON text, read with its type",
+      "message": "{\"type\":\"data\",\"id\":\"s-1\",\"event\":[\"{\\\"type\\\":\\\"message.created\\\",\\\"message_id\\\":\\\"m-1\\\"}\",\"{\\\"type\\\":\\\"message.read\\\",\\\"message_id\\\":\\\"m-0\\\"}\"]}",
+      "events": [
+        { "type": "message.created", "payload": { "type": "message.created", "message_id": "m-1" } },
+        { "type": "message.read", "payload": { "type": "message.read", "message_id": "m-0" } }
+      ]
+    },
+    {
+      "name": "a payload without a type has none",
+      "message": "{\"type\":\"data\",\"id\":\"s-1\",\"event\":[\"\\\"my event content\\\"\"]}",
+      "events": [{ "type": null, "payload": "my event content" }]
+    },
+    {
+      "name": "a single text instead of a list is one event",
+      "message": "{\"type\":\"data\",\"id\":\"s-1\",\"event\":\"{\\\"type\\\":\\\"typing\\\"}\"}",
+      "events": [{ "type": "typing", "payload": { "type": "typing" } }]
+    }
+  ],
+  "backoff": {
+    "initialMilliseconds": 1000,
+    "maximumMilliseconds": 30000,
+    "cases": [
+      { "failures": 1, "random": 0, "milliseconds": 500 },
+      { "failures": 1, "random": 1, "milliseconds": 1000 },
+      { "failures": 2, "random": 0.5, "milliseconds": 1500 },
+      { "failures": 3, "random": 1, "milliseconds": 4000 },
+      { "failures": 5, "random": 0, "milliseconds": 8000 },
+      { "failures": 6, "random": 1, "milliseconds": 30000 },
+      { "failures": 40, "random": 0.5, "milliseconds": 22500 }
+    ]
+  }
+}

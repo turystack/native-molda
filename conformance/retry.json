@@ -1,0 +1,342 @@
+{
+  "now": "2026-11-22T12:00:00.000Z",
+  "cases": [
+    {
+      "name": "GET network failure retries after 1000 ms",
+      "method": "GET",
+      "outcome": {
+        "kind": "networkFailure"
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 1000
+    },
+    {
+      "name": "GET network failure on the second attempt does not retry",
+      "method": "GET",
+      "outcome": {
+        "kind": "networkFailure"
+      },
+      "attempt": 2,
+      "retry": false,
+      "waitMilliseconds": null
+    },
+    {
+      "name": "POST network failure does not retry",
+      "method": "POST",
+      "outcome": {
+        "kind": "networkFailure"
+      },
+      "attempt": 1,
+      "retry": false,
+      "waitMilliseconds": null
+    },
+    {
+      "name": "POST marked idempotent retries",
+      "method": "POST",
+      "outcome": {
+        "kind": "networkFailure"
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 1000,
+      "idempotent": true
+    },
+    {
+      "name": "PATCH 503 does not retry",
+      "method": "PATCH",
+      "outcome": {
+        "kind": "response",
+        "status": 503
+      },
+      "attempt": 1,
+      "retry": false,
+      "waitMilliseconds": null
+    },
+    {
+      "name": "PATCH marked idempotent retries a 503",
+      "method": "PATCH",
+      "outcome": {
+        "kind": "response",
+        "status": 503
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 1000,
+      "idempotent": true
+    },
+    {
+      "name": "GET marked not idempotent does not retry",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 503
+      },
+      "attempt": 1,
+      "retry": false,
+      "waitMilliseconds": null,
+      "idempotent": false
+    },
+    {
+      "name": "PUT 503 retries",
+      "method": "PUT",
+      "outcome": {
+        "kind": "response",
+        "status": 503
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 1000
+    },
+    {
+      "name": "DELETE 500 retries",
+      "method": "DELETE",
+      "outcome": {
+        "kind": "response",
+        "status": 500
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 1000
+    },
+    {
+      "name": "GET 599 retries",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 599
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 1000
+    },
+    {
+      "name": "GET 503 on the second attempt does not retry",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 503
+      },
+      "attempt": 2,
+      "retry": false,
+      "waitMilliseconds": null
+    },
+    {
+      "name": "GET 502 waits its Retry-After",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 502,
+        "retryAfter": "2"
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 2000
+    },
+    {
+      "name": "GET 503 with Retry-After 5 s retries",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 503,
+        "retryAfter": "5"
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 5000
+    },
+    {
+      "name": "GET 503 with Retry-After 6 s does not retry",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 503,
+        "retryAfter": "6"
+      },
+      "attempt": 1,
+      "retry": false,
+      "waitMilliseconds": null
+    },
+    {
+      "name": "GET 503 with Retry-After 0 retries at once",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 503,
+        "retryAfter": "0"
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 0
+    },
+    {
+      "name": "GET 503 with an unreadable Retry-After waits 1000 ms",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 503,
+        "retryAfter": "soon"
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 1000
+    },
+    {
+      "name": "GET 408 without Retry-After retries",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 408
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 1000
+    },
+    {
+      "name": "GET 429 without Retry-After retries",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 429
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 1000
+    },
+    {
+      "name": "GET 429 waits its Retry-After",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 429,
+        "retryAfter": "3"
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 3000
+    },
+    {
+      "name": "GET 429 with Retry-After 30 s does not retry",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 429,
+        "retryAfter": "30"
+      },
+      "attempt": 1,
+      "retry": false,
+      "waitMilliseconds": null
+    },
+    {
+      "name": "GET 429 with an HTTP-date Retry-After 4 s away",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 429,
+        "retryAfter": "Sun, 22 Nov 2026 12:00:04 GMT"
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 4000
+    },
+    {
+      "name": "GET 429 with an HTTP-date Retry-After in the past",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 429,
+        "retryAfter": "Sun, 22 Nov 2026 11:59:00 GMT"
+      },
+      "attempt": 1,
+      "retry": true,
+      "waitMilliseconds": 0
+    },
+    {
+      "name": "GET 400 does not retry",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 400
+      },
+      "attempt": 1,
+      "retry": false,
+      "waitMilliseconds": null
+    },
+    {
+      "name": "GET 401 does not retry",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 401
+      },
+      "attempt": 1,
+      "retry": false,
+      "waitMilliseconds": null
+    },
+    {
+      "name": "GET 404 does not retry",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 404
+      },
+      "attempt": 1,
+      "retry": false,
+      "waitMilliseconds": null
+    },
+    {
+      "name": "GET 409 does not retry",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 409
+      },
+      "attempt": 1,
+      "retry": false,
+      "waitMilliseconds": null
+    },
+    {
+      "name": "GET 422 does not retry",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 422
+      },
+      "attempt": 1,
+      "retry": false,
+      "waitMilliseconds": null
+    },
+    {
+      "name": "GET 200 does not retry",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 200
+      },
+      "attempt": 1,
+      "retry": false,
+      "waitMilliseconds": null
+    },
+    {
+      "name": "GET 304 does not retry",
+      "method": "GET",
+      "outcome": {
+        "kind": "response",
+        "status": 304
+      },
+      "attempt": 1,
+      "retry": false,
+      "waitMilliseconds": null
+    },
+    {
+      "name": "GET cancelled does not retry",
+      "method": "GET",
+      "outcome": {
+        "kind": "cancelled"
+      },
+      "attempt": 1,
+      "retry": false,
+      "waitMilliseconds": null
+    }
+  ]
+}

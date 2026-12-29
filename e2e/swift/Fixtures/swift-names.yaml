@@ -1,0 +1,129 @@
+openapi: 3.1.0
+info:
+  title: Swift names
+  version: 1.0.0
+  description: >
+    Shapes the four shared fixtures do not have, kept for the Swift gate: a
+    readOnly property in a request body (the `<Name>Request` shape), Swift
+    keywords as names, schemas named like Foundation types, an enum value
+    spelled `unknown`, and a url-encoded form body.
+paths:
+  /accounts:
+    post:
+      operationId: createAccount
+      tags: [default]
+      parameters:
+        - name: protocol
+          in: query
+          schema:
+            type: string
+        - name: Date
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/Date'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Account'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+  /accounts/{self}:
+    put:
+      operationId: replaceAccounts
+      tags: [default]
+      parameters:
+        - name: self
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              maxItems: 2
+              items:
+                $ref: '#/components/schemas/Account'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                  format: date-time
+  /sign-in:
+    post:
+      operationId: signIn
+      tags: [session]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [user_name]
+              properties:
+                user_name:
+                  type: string
+                  minLength: 1
+                scopes:
+                  type: array
+                  items:
+                    type: string
+                remember:
+                  type: boolean
+      responses:
+        '204':
+          description: Signed in
+components:
+  schemas:
+    Date:
+      type: string
+      description: A schema named like Foundation's Date.
+    Account:
+      type: object
+      required: [id, default, owner, state]
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        default:
+          type: boolean
+        protocol:
+          type: [string, 'null']
+        owner:
+          $ref: '#/components/schemas/Owner'
+        state:
+          type: string
+          enum: [active, unknown, fallback]
+          x-fallback: active
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+    Owner:
+      type: object
+      required: [created_at, name]
+      properties:
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        name:
+          type: string
+          maxLength: 10

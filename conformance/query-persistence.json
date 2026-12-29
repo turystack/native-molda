@@ -1,0 +1,1187 @@
+{
+  "about": [
+    "Offline persistence and the inspector (ARCHITECTURE.md, 'State (phase 2)', 'Offline persistence' and 'Inspector'), replayed by the same players as query-scenarios.json (QueryScenarioTests.swift, QueryScenarioTest.kt), with every event and expectation of that file.",
+    "Every client here persists into one MemoryQueryCacheStore per scenario, with persistence (buster, maxAgeMilliseconds, throttleMilliseconds, skip: key prefixes shouldPersist refuses), a scenario's own persistence replacing what it names.",
+    "Events: writeStore (store: a JSON value written as the store's bytes, or storeText), restart (every observer and mutation stopped, the client dropped with everything it had pending, a new one made over the same store and, unless restore is false, restorePersisted() awaited), restore (restorePersisted() awaited), persistNow.",
+    "expect.store is the store read back as JSON (null: no store); expect.restoredCount what the last restorePersisted() returned; expect.inspect the inspection's lines, in order.",
+    "A read's answer is the text '<key>#<n>' (a paged read: pages, as in query-scenarios.json); it is written as a JSON string, a paged read as {pages, cursors}."
+  ],
+  "start": "2026-11-22T12:00:00.000Z",
+  "client": {
+    "staleTimeMilliseconds": 30000,
+    "gcTimeMilliseconds": 300000
+  },
+  "persistence": {
+    "buster": "build-1",
+    "maxAgeMilliseconds": 86400000,
+    "throttleMilliseconds": 1000,
+    "skip": []
+  },
+  "scenarios": [
+    {
+      "name": "a successful read is written throttle after it lands, with when it came",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "store": null,
+          "observers": {
+            "a": {
+              "status": "success",
+              "data": "role/listRoles#1"
+            }
+          }
+        },
+        {
+          "at": 1099,
+          "do": "expect",
+          "store": null
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.100Z",
+                "data": "role/listRoles#1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "the changes within the throttle are one write, a later change another",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/getRole?roleId=1"
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "getRole"
+                ],
+                "parameters": {
+                  "roleId": [
+                    "1"
+                  ]
+                },
+                "dataUpdatedAt": "2026-11-22T12:00:00.100Z",
+                "data": "role/getRole?roleId=1#1"
+              },
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.100Z",
+                "data": "role/listRoles#1"
+              }
+            ]
+          }
+        },
+        {
+          "at": 2000,
+          "do": "setData",
+          "key": "role/listRoles",
+          "data": "edited"
+        },
+        {
+          "at": 2999,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "getRole"
+                ],
+                "parameters": {
+                  "roleId": [
+                    "1"
+                  ]
+                },
+                "dataUpdatedAt": "2026-11-22T12:00:00.100Z",
+                "data": "role/getRole?roleId=1#1"
+              },
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.100Z",
+                "data": "role/listRoles#1"
+              }
+            ]
+          }
+        },
+        {
+          "at": 3000,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "getRole"
+                ],
+                "parameters": {
+                  "roleId": [
+                    "1"
+                  ]
+                },
+                "dataUpdatedAt": "2026-11-22T12:00:00.100Z",
+                "data": "role/getRole?roleId=1#1"
+              },
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:02.000Z",
+                "data": "edited"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a failure is never written; a failed refetch keeps its last good answer in the store",
+      "fetches": {
+        "role/listRoles": [
+          {},
+          {
+            "failure": "api",
+            "status": 503
+          }
+        ],
+        "role/getRole?roleId=1": [
+          {
+            "failure": "network"
+          },
+          {
+            "failure": "network"
+          }
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles",
+          "options": {
+            "retry": "never"
+          }
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/getRole?roleId=1",
+          "options": {
+            "retry": "never"
+          }
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.100Z",
+                "data": "role/listRoles#1"
+              }
+            ]
+          },
+          "inspect": [
+            "role/getRole?roleId=1 failure observers=1 stale",
+            "role/listRoles success observers=1 fresh persisted"
+          ]
+        },
+        {
+          "at": 40000,
+          "do": "invalidate",
+          "key": "role"
+        },
+        {
+          "at": 40100,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "failure",
+              "data": "role/listRoles#1",
+              "error": "503"
+            }
+          }
+        },
+        {
+          "at": 41100,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.100Z",
+                "data": "role/listRoles#1"
+              }
+            ]
+          },
+          "inspect": [
+            "role/getRole?roleId=1 failure observers=1 stale",
+            "role/listRoles failure observers=1 stale persisted"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "after a restart the answer is restored stale: shown at once, then fetched",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.100Z",
+                "data": "role/listRoles#1"
+              }
+            ]
+          }
+        },
+        {
+          "at": 5000,
+          "do": "restart"
+        },
+        {
+          "at": 5000,
+          "do": "expect",
+          "restoredCount": 1,
+          "inspect": [
+            "role/listRoles restored"
+          ]
+        },
+        {
+          "at": 5000,
+          "do": "observe",
+          "observer": "c",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 5000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 2
+          },
+          "observers": {
+            "c": {
+              "status": "success",
+              "isFetching": true,
+              "isPlaceholder": false,
+              "data": "role/listRoles#1"
+            }
+          },
+          "inspect": [
+            "role/listRoles success observers=1 stale fetching persisted"
+          ]
+        },
+        {
+          "at": 5100,
+          "do": "expect",
+          "observers": {
+            "c": {
+              "status": "success",
+              "isFetching": false,
+              "data": "role/listRoles#2"
+            }
+          }
+        },
+        {
+          "at": 6100,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:05.100Z",
+                "data": "role/listRoles#2"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a record as old as maxAge is dropped at the restore, a younger one kept",
+      "persistence": {
+        "maxAgeMilliseconds": 3600000
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "writeStore",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "getRole"
+                ],
+                "parameters": {
+                  "roleId": [
+                    "1"
+                  ]
+                },
+                "dataUpdatedAt": "2026-11-22T11:00:00.001Z",
+                "data": "kept"
+              },
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T11:00:00.000Z",
+                "data": "too old"
+              }
+            ]
+          }
+        },
+        {
+          "at": 0,
+          "do": "restart"
+        },
+        {
+          "at": 0,
+          "do": "expect",
+          "restoredCount": 1,
+          "inspect": [
+            "role/getRole?roleId=1 restored"
+          ]
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "getRole"
+                ],
+                "parameters": {
+                  "roleId": [
+                    "1"
+                  ]
+                },
+                "dataUpdatedAt": "2026-11-22T11:00:00.001Z",
+                "data": "kept"
+              }
+            ]
+          }
+        },
+        {
+          "at": 1000,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/getRole?roleId=1"
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "success",
+              "isFetching": true,
+              "data": "kept"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a store written under another buster is removed whole",
+      "events": [
+        {
+          "at": 0,
+          "do": "writeStore",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-0",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.000Z",
+                "data": "old build"
+              }
+            ]
+          }
+        },
+        {
+          "at": 0,
+          "do": "restart"
+        },
+        {
+          "at": 0,
+          "do": "expect",
+          "restoredCount": 0,
+          "store": null,
+          "inspect": []
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "pending",
+              "isFetching": true,
+              "data": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a store that is not JSON is removed",
+      "events": [
+        {
+          "at": 0,
+          "do": "writeStore",
+          "storeText": "not json"
+        },
+        {
+          "at": 0,
+          "do": "restart"
+        },
+        {
+          "at": 0,
+          "do": "expect",
+          "restoredCount": 0,
+          "store": null
+        }
+      ]
+    },
+    {
+      "name": "a store of another version is removed",
+      "events": [
+        {
+          "at": 0,
+          "do": "writeStore",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 2,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.000Z",
+                "data": "next version"
+              }
+            ]
+          }
+        },
+        {
+          "at": 0,
+          "do": "restart"
+        },
+        {
+          "at": 0,
+          "do": "expect",
+          "restoredCount": 0,
+          "store": null
+        }
+      ]
+    },
+    {
+      "name": "a restored record no request met is written again, then clear removes the store at once",
+      "events": [
+        {
+          "at": 0,
+          "do": "writeStore",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "getRole"
+                ],
+                "parameters": {
+                  "roleId": [
+                    "1"
+                  ]
+                },
+                "dataUpdatedAt": "2026-11-22T11:59:00.000Z",
+                "data": "restored"
+              }
+            ]
+          }
+        },
+        {
+          "at": 0,
+          "do": "restart"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "getRole"
+                ],
+                "parameters": {
+                  "roleId": [
+                    "1"
+                  ]
+                },
+                "dataUpdatedAt": "2026-11-22T11:59:00.000Z",
+                "data": "restored"
+              },
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.100Z",
+                "data": "role/listRoles#1"
+              }
+            ]
+          }
+        },
+        {
+          "at": 2000,
+          "do": "clear"
+        },
+        {
+          "at": 2000,
+          "do": "expect",
+          "store": null,
+          "inspect": [
+            "role/listRoles pending observers=1 stale"
+          ]
+        },
+        {
+          "at": 4000,
+          "do": "expect",
+          "store": null
+        }
+      ]
+    },
+    {
+      "name": "a write the client had pending is never written after clear",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 500,
+          "do": "clear"
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "store": null
+        },
+        {
+          "at": 5000,
+          "do": "expect",
+          "store": null
+        }
+      ]
+    },
+    {
+      "name": "a restored record no request meets is dropped gcTime after the restore",
+      "events": [
+        {
+          "at": 0,
+          "do": "writeStore",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "getRole"
+                ],
+                "parameters": {
+                  "roleId": [
+                    "1"
+                  ]
+                },
+                "dataUpdatedAt": "2026-11-22T11:59:00.000Z",
+                "data": "restored"
+              }
+            ]
+          }
+        },
+        {
+          "at": 0,
+          "do": "restart"
+        },
+        {
+          "at": 299999,
+          "do": "expect",
+          "inspect": [
+            "role/getRole?roleId=1 restored"
+          ]
+        },
+        {
+          "at": 300000,
+          "do": "expect",
+          "inspect": []
+        },
+        {
+          "at": 301000,
+          "do": "expect",
+          "store": null
+        }
+      ]
+    },
+    {
+      "name": "a key shouldPersist refuses is never written",
+      "persistence": {
+        "skip": [
+          "session"
+        ]
+      },
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "session/listSessions"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.100Z",
+                "data": "role/listRoles#1"
+              }
+            ]
+          },
+          "inspect": [
+            "role/listRoles success observers=1 fresh persisted",
+            "session/listSessions success observers=1 fresh"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a paged read is written with its pages and cursors and restored whole",
+      "events": [
+        {
+          "at": 0,
+          "do": "observeInfinite",
+          "observer": "a",
+          "key": "role/listRoles/infinite",
+          "pageCount": 3
+        },
+        {
+          "at": 200,
+          "do": "fetchNextPage",
+          "observer": "a"
+        },
+        {
+          "at": 300,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "pages": [
+                "role/listRoles/infinite@0#1",
+                "role/listRoles/infinite@1#2"
+              ],
+              "hasNextPage": true
+            }
+          }
+        },
+        {
+          "at": 1100,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles",
+                  "infinite"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.300Z",
+                "data": {
+                  "pages": [
+                    "role/listRoles/infinite@0#1",
+                    "role/listRoles/infinite@1#2"
+                  ],
+                  "cursors": [
+                    null,
+                    "1"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "at": 2000,
+          "do": "restart"
+        },
+        {
+          "at": 2000,
+          "do": "observeInfinite",
+          "observer": "c",
+          "key": "role/listRoles/infinite",
+          "pageCount": 3
+        },
+        {
+          "at": 2000,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 3
+          },
+          "observers": {
+            "c": {
+              "status": "success",
+              "isFetching": true,
+              "pages": [
+                "role/listRoles/infinite@0#1",
+                "role/listRoles/infinite@1#2"
+              ]
+            }
+          }
+        },
+        {
+          "at": 2200,
+          "do": "expect",
+          "calls": {
+            "role/listRoles/infinite": 4
+          },
+          "observers": {
+            "c": {
+              "status": "success",
+              "isFetching": false,
+              "pages": [
+                "role/listRoles/infinite@0#3",
+                "role/listRoles/infinite@1#4"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "persistNow writes at once",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 100,
+          "do": "persistNow"
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.100Z",
+                "data": "role/listRoles#1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "an answer already in memory wins over the restored record",
+      "events": [
+        {
+          "at": 0,
+          "do": "writeStore",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T11:59:00.000Z",
+                "data": "stored"
+              }
+            ]
+          }
+        },
+        {
+          "at": 0,
+          "do": "restart",
+          "restore": false
+        },
+        {
+          "at": 0,
+          "do": "setData",
+          "key": "role/listRoles",
+          "data": "memory"
+        },
+        {
+          "at": 0,
+          "do": "restore"
+        },
+        {
+          "at": 0,
+          "do": "expect",
+          "restoredCount": 0,
+          "inspect": [
+            "role/listRoles success observers=0 fresh"
+          ]
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 0
+          },
+          "observers": {
+            "a": {
+              "status": "success",
+              "isFetching": false,
+              "data": "memory"
+            }
+          }
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.000Z",
+                "data": "memory"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a restored answer that no longer decodes is dropped and fetched",
+      "events": [
+        {
+          "at": 0,
+          "do": "writeStore",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T11:59:00.000Z",
+                "data": {
+                  "shape": "older"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "at": 0,
+          "do": "restart"
+        },
+        {
+          "at": 0,
+          "do": "expect",
+          "restoredCount": 1
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "expect",
+          "observers": {
+            "a": {
+              "status": "pending",
+              "isFetching": true,
+              "data": null
+            }
+          },
+          "inspect": [
+            "role/listRoles pending observers=1 stale fetching"
+          ]
+        },
+        {
+          "at": 999,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T11:59:00.000Z",
+                "data": {
+                  "shape": "older"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "at": 1000,
+          "do": "expect",
+          "store": {
+            "format": "molda-query-cache",
+            "version": 1,
+            "buster": "build-1",
+            "entries": [
+              {
+                "path": [
+                  "role",
+                  "listRoles"
+                ],
+                "parameters": {},
+                "dataUpdatedAt": "2026-11-22T12:00:00.100Z",
+                "data": "role/listRoles#1"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "inspect shows status, observers, freshness and fetching, and changes nothing",
+      "events": [
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "a",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 0,
+          "do": "observe",
+          "observer": "b",
+          "key": "role/listRoles"
+        },
+        {
+          "at": 50,
+          "do": "expect",
+          "inspect": [
+            "role/listRoles pending observers=2 stale fetching"
+          ]
+        },
+        {
+          "at": 100,
+          "do": "expect",
+          "inspect": [
+            "role/listRoles success observers=2 fresh persisted"
+          ]
+        },
+        {
+          "at": 30100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "inspect": [
+            "role/listRoles success observers=2 stale persisted"
+          ]
+        },
+        {
+          "at": 30100,
+          "do": "stop",
+          "observer": "a"
+        },
+        {
+          "at": 30100,
+          "do": "expect",
+          "calls": {
+            "role/listRoles": 1
+          },
+          "inspect": [
+            "role/listRoles success observers=1 stale persisted"
+          ]
+        }
+      ]
+    }
+  ]
+}

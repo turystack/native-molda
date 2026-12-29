@@ -1,0 +1,102 @@
+{
+	"name": "@turystack/native-molda",
+	"description": "Reads an OpenAPI document and generates Swift and Kotlin from one neutral model.",
+	"private": false,
+	"version": "1.0.0",
+	"type": "module",
+	"packageManager": "pnpm@10.12.3",
+	"sideEffects": false,
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"bin": {
+		"native-molda": "./dist/cli.js"
+	},
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./swift": {
+			"types": "./dist/plugins/swift/index.d.ts",
+			"import": "./dist/plugins/swift/index.js",
+			"default": "./dist/plugins/swift/index.js"
+		},
+		"./kotlin": {
+			"types": "./dist/plugins/kotlin/index.d.ts",
+			"import": "./dist/plugins/kotlin/index.js",
+			"default": "./dist/plugins/kotlin/index.js"
+		}
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"engines": {
+		"node": ">=22.19"
+	},
+	"files": [
+		"dist",
+		"runtime/swift/Package.swift",
+		"runtime/swift/Sources",
+		"runtime/swift/Tests",
+		"runtime/kotlin",
+		"runtime/android",
+		"!**/build",
+		"!**/.gradle",
+		"!**/.build",
+		"!**/.kotlin",
+		"!**/.swiftpm",
+		"!**/local.properties",
+		"!**/.DS_Store"
+	],
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run",
+		"test:cov": "vitest run --coverage",
+		"lint": "biome lint ./src",
+		"format": "biome format --write ./src",
+		"check": "biome check ./src",
+		"check:fix": "biome check --write ./src",
+		"prepack": "pnpm run build"
+	},
+	"dependencies": {
+		"@apidevtools/json-schema-ref-parser": "16.0.5",
+		"jiti": "2.7.0",
+		"yaml": "2.9.1"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.4",
+		"@types/node": "24.19.2",
+		"@vitest/coverage-v8": "4.1.12",
+		"tsc-alias": "1.9.10",
+		"typescript": "7.0.2",
+		"vite": "8.3.5",
+		"vitest": "4.1.12"
+	},
+	"pnpm": {
+		"overrides": {
+			"rolldown": "1.2.16",
+			"@rolldown/pluginutils": "1.0.1",
+			"postcss": "8.5.32",
+			"source-map-js": "1.2.2",
+			"@tybys/wasm-util": "0.10.4"
+		}
+	},
+	"turystack": {
+		"catalog": {
+			"level": "when-needed",
+			"area": "iPhone and Android",
+			"purpose": "Generates from the contract the client, the types and the rules of the app",
+			"useWhen": "An iPhone or Android app calls our API",
+			"instead": "An app that does not call our API",
+			"requires": "The generated contract of the API"
+		}
+	},
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/turystack/native-molda.git"
+	}
+}

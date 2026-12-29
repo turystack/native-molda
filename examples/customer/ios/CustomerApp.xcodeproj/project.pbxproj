@@ -1,0 +1,412 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B20000000000000000000041 /* CustomerApi in Frameworks */ = {isa = PBXBuildFile; productRef = B20000000000000000000040 /* CustomerApi */; };
+		B20000000000000000000044 /* NativeUI in Frameworks */ = {isa = PBXBuildFile; productRef = B20000000000000000000043 /* NativeUI */; };
+		B20000000000000000000047 /* MoldaRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = B20000000000000000000046 /* MoldaRuntime */; };
+		B20000000000000000000049 /* MoldaQuery in Frameworks */ = {isa = PBXBuildFile; productRef = B20000000000000000000048 /* MoldaQuery */; };
+		B20000000000000000000091 /* en.json in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000090 /* en.json */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B20000000000000000000081 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B20000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B20000000000000000000010;
+			remoteInfo = CustomerApp;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		B20000000000000000000020 /* CustomerApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CustomerApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000000000000000000021 /* CustomerAppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CustomerAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000000000000000000090 /* en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = en.json; path = ../words/en.json; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		B20000000000000000000030 /* CustomerApp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CustomerApp;
+			sourceTree = "<group>";
+		};
+		B20000000000000000000031 /* CustomerAppUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CustomerAppUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B20000000000000000000051 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B20000000000000000000041 /* CustomerApi in Frameworks */,
+				B20000000000000000000044 /* NativeUI in Frameworks */,
+				B20000000000000000000047 /* MoldaRuntime in Frameworks */,
+				B20000000000000000000049 /* MoldaQuery in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B20000000000000000000054 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B20000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				B20000000000000000000030 /* CustomerApp */,
+				B20000000000000000000031 /* CustomerAppUITests */,
+				B20000000000000000000090 /* en.json */,
+				B20000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B20000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B20000000000000000000020 /* CustomerApp.app */,
+				B20000000000000000000021 /* CustomerAppUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B20000000000000000000010 /* CustomerApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B20000000000000000000061 /* Build configuration list for PBXNativeTarget "CustomerApp" */;
+			buildPhases = (
+				B20000000000000000000050 /* Sources */,
+				B20000000000000000000051 /* Frameworks */,
+				B20000000000000000000052 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B20000000000000000000030 /* CustomerApp */,
+			);
+			name = CustomerApp;
+			packageProductDependencies = (
+				B20000000000000000000040 /* CustomerApi */,
+				B20000000000000000000043 /* NativeUI */,
+				B20000000000000000000046 /* MoldaRuntime */,
+				B20000000000000000000048 /* MoldaQuery */,
+			);
+			productName = CustomerApp;
+			productReference = B20000000000000000000020 /* CustomerApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B20000000000000000000011 /* CustomerAppUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B20000000000000000000062 /* Build configuration list for PBXNativeTarget "CustomerAppUITests" */;
+			buildPhases = (
+				B20000000000000000000053 /* Sources */,
+				B20000000000000000000054 /* Frameworks */,
+				B20000000000000000000055 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B20000000000000000000082 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B20000000000000000000031 /* CustomerAppUITests */,
+			);
+			name = CustomerAppUITests;
+			productName = CustomerAppUITests;
+			productReference = B20000000000000000000021 /* CustomerAppUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B20000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					B20000000000000000000010 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					B20000000000000000000011 = {
+						CreatedOnToolsVersion = 16.0;
+						TestTargetID = B20000000000000000000010;
+					};
+				};
+			};
+			buildConfigurationList = B20000000000000000000060 /* Build configuration list for PBXProject "CustomerApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = B20000000000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B20000000000000000000042 /* XCLocalSwiftPackageReference "CustomerApi" */,
+				B20000000000000000000045 /* XCLocalSwiftPackageReference "../../../../native-ui/ios" */,
+				B200000000000000000000A7 /* XCLocalSwiftPackageReference "../../../runtime/swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B20000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B20000000000000000000010 /* CustomerApp */,
+				B20000000000000000000011 /* CustomerAppUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B20000000000000000000052 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B20000000000000000000091 /* en.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B20000000000000000000055 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B20000000000000000000050 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B20000000000000000000053 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B20000000000000000000082 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B20000000000000000000010 /* CustomerApp */;
+			targetProxy = B20000000000000000000081 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		B20000000000000000000070 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		B20000000000000000000071 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		B20000000000000000000072 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CustomerApp-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Acme Customer";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.acme.customer.example;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		B20000000000000000000073 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CustomerApp-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Acme Customer";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.acme.customer.example;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		B20000000000000000000074 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CustomerAppUITests-Info.plist";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.acme.customer.example.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = CustomerApp;
+			};
+			name = Debug;
+		};
+		B20000000000000000000075 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CustomerAppUITests-Info.plist";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.acme.customer.example.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = CustomerApp;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B20000000000000000000060 /* Build configuration list for PBXProject "CustomerApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B20000000000000000000070 /* Debug */,
+				B20000000000000000000071 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B20000000000000000000061 /* Build configuration list for PBXNativeTarget "CustomerApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B20000000000000000000072 /* Debug */,
+				B20000000000000000000073 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B20000000000000000000062 /* Build configuration list for PBXNativeTarget "CustomerAppUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B20000000000000000000074 /* Debug */,
+				B20000000000000000000075 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B20000000000000000000042 /* XCLocalSwiftPackageReference "CustomerApi" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = CustomerApi;
+		};
+		B20000000000000000000045 /* XCLocalSwiftPackageReference "../../../../native-ui/ios" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../../../native-ui/ios";
+		};
+		B200000000000000000000A7 /* XCLocalSwiftPackageReference "../../../runtime/swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../../runtime/swift;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B20000000000000000000040 /* CustomerApi */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B20000000000000000000042 /* XCLocalSwiftPackageReference "CustomerApi" */;
+			productName = CustomerApi;
+		};
+		B20000000000000000000043 /* NativeUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B20000000000000000000045 /* XCLocalSwiftPackageReference "../../../../native-ui/ios" */;
+			productName = NativeUI;
+		};
+		B20000000000000000000046 /* MoldaRuntime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B200000000000000000000A7 /* XCLocalSwiftPackageReference "../../../runtime/swift" */;
+			productName = MoldaRuntime;
+		};
+		B20000000000000000000048 /* MoldaQuery */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B200000000000000000000A7 /* XCLocalSwiftPackageReference "../../../runtime/swift" */;
+			productName = MoldaQuery;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = B20000000000000000000001 /* Project object */;
+}

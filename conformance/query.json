@@ -1,0 +1,311 @@
+{
+  "cases": [
+    {
+      "name": "a list repeats its key",
+      "parameters": [
+        {
+          "name": "ids",
+          "value": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "query": "ids=a&ids=b"
+    },
+    {
+      "name": "null is written null",
+      "parameters": [
+        {
+          "name": "cursor",
+          "value": null
+        }
+      ],
+      "query": "cursor=null"
+    },
+    {
+      "name": "the text null is written null too",
+      "parameters": [
+        {
+          "name": "cursor",
+          "value": "null"
+        }
+      ],
+      "query": "cursor=null"
+    },
+    {
+      "name": "an absent parameter is not written",
+      "parameters": [
+        {
+          "name": "limit",
+          "absent": true
+        }
+      ],
+      "query": ""
+    },
+    {
+      "name": "order kept, absent skipped",
+      "parameters": [
+        {
+          "name": "q",
+          "value": "x"
+        },
+        {
+          "name": "limit",
+          "absent": true
+        },
+        {
+          "name": "cursor",
+          "value": null
+        },
+        {
+          "name": "ids",
+          "value": [
+            "1",
+            "2"
+          ]
+        }
+      ],
+      "query": "q=x&cursor=null&ids=1&ids=2"
+    },
+    {
+      "name": "an empty list writes nothing",
+      "parameters": [
+        {
+          "name": "ids",
+          "value": []
+        },
+        {
+          "name": "q",
+          "value": "x"
+        }
+      ],
+      "query": "q=x"
+    },
+    {
+      "name": "an empty string keeps its key",
+      "parameters": [
+        {
+          "name": "q",
+          "value": ""
+        }
+      ],
+      "query": "q="
+    },
+    {
+      "name": "a space is %20",
+      "parameters": [
+        {
+          "name": "q",
+          "value": "a b"
+        }
+      ],
+      "query": "q=a%20b"
+    },
+    {
+      "name": "reserved characters are encoded",
+      "parameters": [
+        {
+          "name": "q",
+          "value": "a+b&c=d/e?f#g"
+        }
+      ],
+      "query": "q=a%2Bb%26c%3Dd%2Fe%3Ff%23g"
+    },
+    {
+      "name": "unreserved characters are kept",
+      "parameters": [
+        {
+          "name": "q",
+          "value": "A-z_0.9~"
+        }
+      ],
+      "query": "q=A-z_0.9~"
+    },
+    {
+      "name": "a percent sign is encoded",
+      "parameters": [
+        {
+          "name": "q",
+          "value": "100%"
+        }
+      ],
+      "query": "q=100%25"
+    },
+    {
+      "name": "UTF-8 bytes are encoded",
+      "parameters": [
+        {
+          "name": "q",
+          "value": "café ☕"
+        }
+      ],
+      "query": "q=caf%C3%A9%20%E2%98%95"
+    },
+    {
+      "name": "the name is encoded too",
+      "parameters": [
+        {
+          "name": "filter[status]",
+          "value": "sold"
+        }
+      ],
+      "query": "filter%5Bstatus%5D=sold"
+    },
+    {
+      "name": "an integer",
+      "parameters": [
+        {
+          "name": "limit",
+          "value": 42,
+          "type": "integer"
+        }
+      ],
+      "query": "limit=42"
+    },
+    {
+      "name": "a negative integer",
+      "parameters": [
+        {
+          "name": "offset",
+          "value": -3,
+          "type": "integer"
+        }
+      ],
+      "query": "offset=-3"
+    },
+    {
+      "name": "a large integer keeps every digit",
+      "parameters": [
+        {
+          "name": "id",
+          "value": 9007199254740993,
+          "type": "integer"
+        }
+      ],
+      "query": "id=9007199254740993"
+    },
+    {
+      "name": "number 1.0 is 1",
+      "parameters": [
+        {
+          "name": "price",
+          "value": 1.0,
+          "type": "number"
+        }
+      ],
+      "query": "price=1"
+    },
+    {
+      "name": "number 100.0 is 100",
+      "parameters": [
+        {
+          "name": "price",
+          "value": 100.0,
+          "type": "number"
+        }
+      ],
+      "query": "price=100"
+    },
+    {
+      "name": "number 2.5",
+      "parameters": [
+        {
+          "name": "price",
+          "value": 2.5,
+          "type": "number"
+        }
+      ],
+      "query": "price=2.5"
+    },
+    {
+      "name": "number 0.1",
+      "parameters": [
+        {
+          "name": "price",
+          "value": 0.1,
+          "type": "number"
+        }
+      ],
+      "query": "price=0.1"
+    },
+    {
+      "name": "booleans",
+      "parameters": [
+        {
+          "name": "active",
+          "value": true,
+          "type": "boolean"
+        },
+        {
+          "name": "archived",
+          "value": false,
+          "type": "boolean"
+        }
+      ],
+      "query": "active=true&archived=false"
+    },
+    {
+      "name": "a date-time is written in UTC with milliseconds",
+      "parameters": [
+        {
+          "name": "after",
+          "value": "2026-01-01T07:00:00-03:00",
+          "type": "date-time"
+        }
+      ],
+      "query": "after=2026-01-01T10%3A00%3A00.000Z"
+    },
+    {
+      "name": "a list of numbers",
+      "parameters": [
+        {
+          "name": "prices",
+          "value": [
+            1.0,
+            2.5
+          ],
+          "type": "number"
+        }
+      ],
+      "query": "prices=1&prices=2.5"
+    },
+    {
+      "name": "a decimal is written in its shortest plain digits",
+      "parameters": [
+        {
+          "name": "total",
+          "value": "12.30",
+          "type": "decimal"
+        },
+        {
+          "name": "big",
+          "value": "1E+3",
+          "type": "decimal"
+        },
+        {
+          "name": "zero",
+          "value": "0.000",
+          "type": "decimal"
+        }
+      ],
+      "query": "total=12.3&big=1000&zero=0"
+    },
+    {
+      "name": "bytes are padded standard base64, then percent-encoded",
+      "parameters": [
+        {
+          "name": "data",
+          "value": "fbff",
+          "type": "bytes"
+        },
+        {
+          "name": "empty",
+          "value": "",
+          "type": "bytes"
+        }
+      ],
+      "query": "data=%2B%2F8%3D&empty="
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+# Kotlin e2e only: what cats, petstore, edge-cases and turystack-console do
+# not reach. readOnly/writeOnly request shapes (Account → AccountRequest, and
+# Profile → ProfileRequest because it holds an Account), keyword property
+# names, a form body, a binary body, a list body with rules, a union of
+# primitives with a constraint, a required header and a text answer.
+openapi: 3.1.0
+info:
+  title: Request shapes
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+paths:
+  /accounts:
+    post:
+      operationId: createAccount
+      tags: [Account]
+      parameters:
+        - name: X-Tenant
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Account'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+  /accounts/batch:
+    post:
+      operationId: createAccounts
+      tags: [Account]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              minItems: 1
+              items:
+                $ref: '#/components/schemas/Account'
+      responses:
+        '204':
+          description: Created
+  /profiles/{profile_id}:
+    put:
+      operationId: replaceProfile
+      tags: [Account]
+      parameters:
+        - name: profile_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/Profile'
+      responses:
+        '200':
+          description: Replaced
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+  /tokens:
+    post:
+      operationId: createToken
+      tags: [Session]
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+                scope:
+                  type: string
+      responses:
+        '200':
+          description: The token
+          content:
+            text/plain:
+              schema:
+                type: string
+  /avatars/{account_id}:
+    put:
+      operationId: uploadAvatar
+      tags: [Account]
+      parameters:
+        - name: account_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          image/png:
+            schema:
+              type: string
+              format: binary
+      responses:
+        '204':
+          description: Stored
+  /search:
+    get:
+      operationId: search
+      tags: [Session]
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            $ref: '#/components/schemas/Limit'
+        - name: in
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Account'
+components:
+  schemas:
+    Role:
+      type: string
+      enum: [admin, member, unknown]
+      x-fallback: member
+    Limit:
+      oneOf:
+        - type: integer
+          format: int32
+          minimum: 1
+        - type: string
+          minLength: 2
+    Account:
+      type: object
+      required: [account_id, created_at, display_name, password, role]
+      properties:
+        account_id:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        display_name:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        nickname:
+          type: [string, 'null']
+          maxLength: 20
+        role:
+          $ref: '#/components/schemas/Role'
+        in:
+          type: boolean
+          default: false
+        class:
+          type: string
+    Profile:
+      type: object
+      required: [owner]
+      properties:
+        owner:
+          $ref: '#/components/schemas/Account'
+        bio:
+          type: string
+          maxLength: 160

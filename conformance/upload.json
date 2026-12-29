@@ -1,0 +1,56 @@
+{
+  "policy": { "maxAttempts": 5, "maxResigns": 3, "baseDelayMs": 1000, "maxDelayMs": 60000, "expiryMarginMs": 30000 },
+  "cases": [
+    { "name": "a 200 is stored", "outcome": { "status": 200 }, "attempt": 1, "resigns": 0, "decision": { "kind": "succeeded" } },
+    { "name": "a 204 is stored", "outcome": { "status": 204 }, "attempt": 3, "resigns": 1, "decision": { "kind": "succeeded" } },
+    {
+      "name": "S3's expired signature is a 403: sign again",
+      "outcome": { "status": 403, "body": "<Error><Code>AccessDenied</Code><Message>Request has expired</Message></Error>" },
+      "attempt": 1, "resigns": 0, "decision": { "kind": "resign" }
+    },
+    { "name": "a 401 is a refused signature", "outcome": { "status": 401 }, "attempt": 2, "resigns": 0, "decision": { "kind": "resign" } },
+    {
+      "name": "GCS's expired signature is a 400 that says so",
+      "outcome": { "status": 400, "body": "<Error><Code>ExpiredToken</Code><Message>The provided token has expired.</Message></Error>" },
+      "attempt": 1, "resigns": 0, "decision": { "kind": "resign" }
+    },
+    {
+      "name": "any other 400 is rejected",
+      "outcome": { "status": 400, "body": "<Error><Code>InvalidArgument</Code></Error>" },
+      "attempt": 1, "resigns": 0, "decision": { "kind": "failed", "failure": "rejected", "status": 400 }
+    },
+    { "name": "a 413 is rejected, never retried", "outcome": { "status": 413 }, "attempt": 1, "resigns": 0, "decision": { "kind": "failed", "failure": "rejected", "status": 413 } },
+    { "name": "a 404 is rejected", "outcome": { "status": 404 }, "attempt": 2, "resigns": 0, "decision": { "kind": "failed", "failure": "rejected", "status": 404 } },
+    {
+      "name": "a fresh signature refused again is forbidden",
+      "outcome": { "status": 403 }, "attempt": 2, "resigns": 1, "freshSignature": true,
+      "decision": { "kind": "failed", "failure": "forbidden", "status": 403 }
+    },
+    {
+      "name": "no re-sign is left: forbidden",
+      "outcome": { "status": 403 }, "attempt": 4, "resigns": 3,
+      "decision": { "kind": "failed", "failure": "forbidden", "status": 403 }
+    },
+    { "name": "no answer waits the base delay", "outcome": { "noAnswer": true }, "attempt": 1, "resigns": 0, "decision": { "kind": "retry", "afterMs": 1000 } },
+    { "name": "the wait doubles each attempt", "outcome": { "noAnswer": true }, "attempt": 3, "resigns": 0, "decision": { "kind": "retry", "afterMs": 4000 } },
+    {
+      "name": "the wait never passes the cap",
+      "policy": { "maxAttempts": 10 },
+      "outcome": { "status": 500 }, "attempt": 8, "resigns": 0, "decision": { "kind": "retry", "afterMs": 60000 }
+    },
+    { "name": "a 502 is retried", "outcome": { "status": 502 }, "attempt": 2, "resigns": 0, "decision": { "kind": "retry", "afterMs": 2000 } },
+    { "name": "a 408 is retried", "outcome": { "status": 408 }, "attempt": 1, "resigns": 0, "decision": { "kind": "retry", "afterMs": 1000 } },
+    { "name": "a 503 waits its Retry-After", "outcome": { "status": 503, "retryAfterSeconds": 7 }, "attempt": 1, "resigns": 0, "decision": { "kind": "retry", "afterMs": 7000 } },
+    { "name": "a 429's Retry-After is capped too", "outcome": { "status": 429, "retryAfterSeconds": 120 }, "attempt": 1, "resigns": 0, "decision": { "kind": "retry", "afterMs": 60000 } },
+    { "name": "a 500's Retry-After is not read", "outcome": { "status": 500, "retryAfterSeconds": 7 }, "attempt": 1, "resigns": 0, "decision": { "kind": "retry", "afterMs": 1000 } },
+    { "name": "no answer on the last attempt is a network failure", "outcome": { "noAnswer": true }, "attempt": 5, "resigns": 0, "decision": { "kind": "failed", "failure": "network" } },
+    { "name": "a 5xx on the last attempt is a server failure", "outcome": { "status": 502 }, "attempt": 5, "resigns": 2, "decision": { "kind": "failed", "failure": "server", "status": 502 } },
+    { "name": "a cancelled attempt is cancelled", "outcome": { "cancelled": true }, "attempt": 2, "resigns": 0, "decision": { "kind": "cancelled" } }
+  ],
+  "expiry": [
+    { "name": "no expiry known: start", "expiresInMs": null, "needsResign": false },
+    { "name": "more than the margin left: start", "expiresInMs": 31000, "needsResign": false },
+    { "name": "inside the margin: sign first", "expiresInMs": 10000, "needsResign": true },
+    { "name": "already past: sign first", "expiresInMs": -5000, "needsResign": true }
+  ]
+}

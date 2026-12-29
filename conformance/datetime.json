@@ -1,0 +1,203 @@
+{
+  "parse": [
+    {
+      "name": "Z, no fraction",
+      "text": "2026-01-01T10:00:00Z",
+      "epochMilliseconds": 1767261600000
+    },
+    {
+      "name": "Z, milliseconds",
+      "text": "2026-01-01T10:00:00.123Z",
+      "epochMilliseconds": 1767261600123
+    },
+    {
+      "name": "Z, one fraction digit",
+      "text": "2026-01-01T10:00:00.1Z",
+      "epochMilliseconds": 1767261600100
+    },
+    {
+      "name": "Z, nanoseconds truncate to milliseconds",
+      "text": "2026-01-01T10:00:00.123456789Z",
+      "epochMilliseconds": 1767261600123
+    },
+    {
+      "name": "Z, .9999 truncates, never rounds up",
+      "text": "2026-01-01T10:00:00.9999Z",
+      "epochMilliseconds": 1767261600999
+    },
+    {
+      "name": "negative offset",
+      "text": "2026-01-01T07:00:00-03:00",
+      "epochMilliseconds": 1767261600000
+    },
+    {
+      "name": "positive half-hour offset",
+      "text": "2026-01-01T12:30:00+02:30",
+      "epochMilliseconds": 1767261600000
+    },
+    {
+      "name": "+00:00",
+      "text": "2026-01-01T10:00:00+00:00",
+      "epochMilliseconds": 1767261600000
+    },
+    {
+      "name": "fraction with offset",
+      "text": "2026-01-01T07:00:00.5-03:00",
+      "epochMilliseconds": 1767261600500
+    },
+    {
+      "name": "lowercase t and z",
+      "text": "2026-01-01t10:00:00z",
+      "epochMilliseconds": 1767261600000
+    },
+    {
+      "name": "offset crosses the year",
+      "text": "2025-12-31T23:00:00-03:00",
+      "epochMilliseconds": 1767232800000
+    },
+    {
+      "name": "leap day",
+      "text": "2024-02-29T00:00:00Z",
+      "epochMilliseconds": 1709164800000
+    },
+    {
+      "name": "before the epoch",
+      "text": "1969-12-31T23:59:59.999Z",
+      "epochMilliseconds": -1
+    },
+    {
+      "name": "no zone",
+      "text": "2026-01-01T10:00:00",
+      "error": true
+    },
+    {
+      "name": "date only",
+      "text": "2026-01-01",
+      "error": true
+    },
+    {
+      "name": "space instead of T",
+      "text": "2026-01-01 10:00:00Z",
+      "error": true
+    },
+    {
+      "name": "no seconds",
+      "text": "2026-01-01T10:00Z",
+      "error": true
+    },
+    {
+      "name": "month 13",
+      "text": "2026-13-01T10:00:00Z",
+      "error": true
+    },
+    {
+      "name": "February 30",
+      "text": "2026-02-30T10:00:00Z",
+      "error": true
+    },
+    {
+      "name": "hour 24",
+      "text": "2026-01-01T24:00:00Z",
+      "error": true
+    },
+    {
+      "name": "minute 60",
+      "text": "2026-01-01T10:60:00Z",
+      "error": true
+    },
+    {
+      "name": "second 60",
+      "text": "2026-01-01T10:00:60Z",
+      "error": true
+    },
+    {
+      "name": "empty fraction",
+      "text": "2026-01-01T10:00:00.Z",
+      "error": true
+    },
+    {
+      "name": "offset without a colon",
+      "text": "2026-01-01T10:00:00+0300",
+      "error": true
+    },
+    {
+      "name": "offset without minutes",
+      "text": "2026-01-01T10:00:00+03",
+      "error": true
+    },
+    {
+      "name": "text after Z",
+      "text": "2026-01-01T10:00:00Zjunk",
+      "error": true
+    },
+    {
+      "name": "empty",
+      "text": "",
+      "error": true
+    },
+    {
+      "name": "not a date",
+      "text": "not a date",
+      "error": true
+    }
+  ],
+  "write": [
+    {
+      "name": "whole second gets .000",
+      "epochMilliseconds": 1767261600000,
+      "text": "2026-01-01T10:00:00.000Z"
+    },
+    {
+      "name": "milliseconds",
+      "epochMilliseconds": 1767261600123,
+      "text": "2026-01-01T10:00:00.123Z"
+    },
+    {
+      "name": "milliseconds padded",
+      "epochMilliseconds": 1767261600005,
+      "text": "2026-01-01T10:00:00.005Z"
+    },
+    {
+      "name": "the epoch",
+      "epochMilliseconds": 0,
+      "text": "1970-01-01T00:00:00.000Z"
+    },
+    {
+      "name": "before the epoch",
+      "epochMilliseconds": -1,
+      "text": "1969-12-31T23:59:59.999Z"
+    },
+    {
+      "name": "leap day",
+      "epochMilliseconds": 951827696000,
+      "text": "2000-02-29T12:34:56.000Z"
+    },
+    {
+      "name": "last millisecond of year 9999",
+      "epochMilliseconds": 253402300799999,
+      "text": "9999-12-31T23:59:59.999Z"
+    }
+  ],
+  "normalize": [
+    {
+      "name": "an offset is written in UTC",
+      "text": "2026-01-01T07:00:00-03:00",
+      "written": "2026-01-01T10:00:00.000Z"
+    },
+    {
+      "name": "microseconds are cut to milliseconds",
+      "text": "2026-01-01T07:00:00.123456-03:00",
+      "written": "2026-01-01T10:00:00.123Z"
+    },
+    {
+      "name": ".9999 is cut, not rounded up",
+      "text": "2026-01-01T10:00:00.9999Z",
+      "written": "2026-01-01T10:00:00.999Z"
+    },
+    {
+      "name": "no fraction gets .000",
+      "text": "2026-01-01T10:00:00Z",
+      "written": "2026-01-01T10:00:00.000Z"
+    }
+  ]
+}
