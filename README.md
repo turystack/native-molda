@@ -57,16 +57,19 @@ export default defineConfig({
 ```
 
 Here the config is `apps/mobile/native-molda.config.ts` and reads `apps/api/openapi/customer.json`, the document the API
-publishes for one audience (`apps/api/openapi/<audience>.json`); a second audience is a second config. Then:
+publishes for one audience (`apps/api/openapi/<audience>.json`). An app that talks to several exports a list,
+`defineConfig([{ … }, { … }])`, one config and one output per document. Then:
 
 ```bash
 pnpm native-molda generate                     # reads ./native-molda.config.ts
 pnpm native-molda generate --config other.ts   # or the file given
+pnpm native-molda check                        # exits 1 when a generated file is out of date; writes nothing
 ```
 
 The Swift files land in `generated/ios/Sources/CustomerApi/`, the Kotlin ones in
 `generated/android/src/main/kotlin/com/acme/customer/api/`. A run writes every file again and removes the ones it
-wrote before and no longer writes; nothing outside the output is touched.
+wrote before and no longer writes; nothing outside the output is touched. In code they are `generateAll()` and
+`staleFiles()`.
 
 - `input` is `{ path }` (YAML or JSON, OpenAPI 3.0 or 3.1), `{ url }` or `{ document }`; external `$ref`s are
   bundled.
@@ -74,7 +77,7 @@ wrote before and no longer writes; nothing outside the output is touched.
   operation reaches are dropped.
 - `pluginSwift` and `pluginKotlin` take `facade`, the client's type name. Without it both use the document title in
   PascalCase plus `Api`, so iOS and Android construct the same type.
-- An app with two clients (`auth` and `customer`) runs one config per document. Give each Swift client a `facade`
+- An app with two clients (`auth` and `customer`) lists one config per document. Give each Swift client a `facade`
   that is not its `module` (`module: 'AuthApi', facade: 'AuthClient'`): a type both declare is written
   `AuthApi.OrganizationKind`, which does not compile when the client is called `AuthApi` too (the generation warns).
   Both clients take the same `BearerAuthMiddleware` instance: one instance each would refresh the session twice.

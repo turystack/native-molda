@@ -70,7 +70,7 @@ function isGeneratedFile(value: unknown): value is PluginFile {
 	)
 }
 
-function tenths(milliseconds: number): number {
+export function tenths(milliseconds: number): number {
 	return Math.round(milliseconds * 10) / 10
 }
 

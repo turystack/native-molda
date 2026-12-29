@@ -5,7 +5,7 @@ import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { defineConfig } from '@/config/define-config.js'
-import { loadConfig } from '@/config/load-config.js'
+import { loadConfig, loadConfigs } from '@/config/load-config.js'
 
 let directory: string
 
@@ -155,6 +155,23 @@ describe('loadConfig', () => {
 		await expect(loadConfig(empty)).rejects.toThrow('No config file found')
 		await expect(loadConfig(directory, 'nope.ts')).rejects.toThrow(
 			'does not exist',
+		)
+	})
+
+	it('loads a list of configs, which only the caller for several takes', async () => {
+		await writeFile(
+			path.join(directory, 'several.mjs'),
+			`export default [${VALID}, ${VALID.replace('./generated', './other')}]\n`,
+		)
+
+		const { configs } = await loadConfigs(directory, 'several.mjs')
+
+		expect(configs.map(({ output }) => output.path)).toEqual([
+			'./generated',
+			'./other',
+		])
+		await expect(loadConfig(directory, 'several.mjs')).rejects.toThrow(
+			'lists 2 configs; generate them with generateAll()',
 		)
 	})
 })

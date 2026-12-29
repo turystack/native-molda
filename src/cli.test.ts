@@ -194,4 +194,27 @@ describe('the command, called in this process', () => {
 		expect(await run(path.join(directory, 'broken'), 'generate')).toBe(1)
 		expect(refused[0]).toMatch(/^✗ Could not read .*missing\.yaml/)
 	})
+
+	it('checks without writing: silent about what is up to date, and names the rest', async () => {
+		await run(directory, 'generate')
+		vi.resetModules()
+		printed.length = 0
+
+		expect(await run(directory, 'check')).toBe(0)
+		expect(printed).toEqual([
+			'✓ every generated file is up to date',
+		])
+
+		await writeFile(path.join(directory, 'generated/Names.swift'), 'by hand')
+		vi.resetModules()
+		printed.length = 0
+
+		expect(await run(directory, 'check')).toBe(1)
+		expect(refused).toEqual([
+			'✗ 1 generated file out of date; run native-molda generate:\n  generated/Names.swift',
+		])
+		expect(
+			await readFile(path.join(directory, 'generated/Names.swift'), 'utf8'),
+		).toBe('by hand')
+	})
 })

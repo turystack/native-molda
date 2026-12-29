@@ -28,7 +28,14 @@ export type MoldaConfig = {
 	format?: Formatter[]
 }
 
-/** Identity: gives `native-molda.config.ts` its types. */
-export function defineConfig(config: MoldaConfig): MoldaConfig {
+/**
+ * Identity: gives `native-molda.config.ts` its types. A list generates one
+ * client per document: an app that talks to several audiences.
+ */
+export function defineConfig(config: MoldaConfig): MoldaConfig
+export function defineConfig(config: MoldaConfig[]): MoldaConfig[]
+export function defineConfig(
+	config: MoldaConfig | MoldaConfig[],
+): MoldaConfig | MoldaConfig[] {
 	return config
 }

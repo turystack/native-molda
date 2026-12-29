@@ -13,11 +13,19 @@ export const CONFIG_FILES = [
 	'native-molda.config.mjs',
 ]
 
-export type LoadedConfig = {
-	config: MoldaConfig
+type LoadedFile = {
 	/** Directory of the config file: relative paths inside it resolve from here. */
 	workingDirectory: string
 	file: string
+}
+
+export type LoadedConfig = LoadedFile & {
+	config: MoldaConfig
+}
+
+export type LoadedConfigs = LoadedFile & {
+	/** In the order the file lists them; one when it exports a single config. */
+	configs: MoldaConfig[]
 }
 
 async function exists(file: string): Promise<boolean> {
@@ -103,11 +111,40 @@ export function validateConfig(value: unknown, source: string): MoldaConfig {
 	return value as MoldaConfig
 }
 
+/** The same for a list of configs, which may not write over one another. */
+export function validateConfigs(value: unknown, source: string): MoldaConfig[] {
+	if (!Array.isArray(value)) {
+		return [
+			validateConfig(value, source),
+		]
+	}
+
+	if (value.length === 0) {
+		throw new Error(`${source}: the list of configs is empty`)
+	}
+
+	const configs = value.map((config, index) =>
+		validateConfig(config, `${source}, config ${index + 1}`),
+	)
+	const outputs = configs.map(({ output }) => path.normalize(output.path))
+	const repeated = outputs.find(
+		(output, index) => outputs.indexOf(output) !== index,
+	)
+
+	if (repeated !== undefined) {
+		throw new Error(
+			`${source}: two configs write under ${repeated}; each one removes what the other wrote`,
+		)
+	}
+
+	return configs
+}
+
 /** Loads `file`, or the first `native-molda.config.*` in `workingDirectory`; TypeScript needs no build step. */
-export async function loadConfig(
+export async function loadConfigs(
 	workingDirectory: string,
 	file?: string,
-): Promise<LoadedConfig> {
+): Promise<LoadedConfigs> {
 	let resolved: string | undefined
 
 	if (file) {
@@ -143,8 +180,28 @@ export async function loadConfig(
 	})
 
 	return {
-		config: validateConfig(loaded, resolved),
+		configs: validateConfigs(loaded, resolved),
 		file: resolved,
 		workingDirectory: path.dirname(resolved),
+	}
+}
+
+/** Loads the one config of a file; a file that lists several is refused. */
+export async function loadConfig(
+	workingDirectory: string,
+	file?: string,
+): Promise<LoadedConfig> {
+	const { configs, ...loaded } = await loadConfigs(workingDirectory, file)
+	const [config, ...others] = configs
+
+	if (!config || others.length > 0) {
+		throw new Error(
+			`${loaded.file} lists ${configs.length} configs; generate them with generateAll()`,
+		)
+	}
+
+	return {
+		...loaded,
+		config,
 	}
 }

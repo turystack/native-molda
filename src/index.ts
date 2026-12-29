@@ -6,8 +6,11 @@ export {
 export {
 	CONFIG_FILES,
 	type LoadedConfig,
+	type LoadedConfigs,
 	loadConfig,
+	loadConfigs,
 	validateConfig,
+	validateConfigs,
 } from './config/load-config.js'
 export {
 	FORMAT_DIRECTORY,
@@ -25,6 +28,7 @@ export {
 	type GenerationTiming,
 	generate,
 } from './generate.js'
+export { generateAll, staleFiles } from './generate-all.js'
 export {
 	type InputSource,
 	type LoadedInput,
